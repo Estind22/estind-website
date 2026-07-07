@@ -58,29 +58,11 @@ export default function SubcategoryServicesPage() {
         }
         setSubcategory(subcategoryObj);
 
-        // 3. Fetch services under this subcategory
+        // 3. Fetch services under this subcategory filtered by city
         const servicesRes = await apiClient.get(API_ROUTES.SERVICES, {
-          params: { active: true, subcategory: subcategoryObj._id }
+          params: { active: true, subcategory: subcategoryObj._id, city: cityObj._id }
         });
-        const servicesList = servicesRes.data?.data?.services || [];
-
-        // Filter services containing pricing for this specific city
-        const matchedCityServices = servicesList.filter((service) =>
-          service.cityPricing.some(
-            (cp) => (cp.city?._id || cp.city) === cityObj._id
-          )
-        );
-
-        // Map resolved price details
-        const mappedServices = matchedCityServices.map((service) => {
-          const cityPriceObj = service.cityPricing.find(
-            (cp) => (cp.city?._id || cp.city) === cityObj._id
-          );
-          return {
-            ...service,
-            resolvedPrice: cityPriceObj ? cityPriceObj.price : service.basePrice,
-          };
-        });
+        const mappedServices = servicesRes.data?.data?.services || [];
 
         setServices(mappedServices);
       } catch (err) {
