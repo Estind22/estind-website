@@ -1,0 +1,297 @@
+"use client";
+
+import React, { useEffect, useState, use } from "react";
+import Link from "next/link";
+import apiClient, { API_ROUTES } from "@/lib/api";
+import { Button } from "@mui/material";
+import { useAuth } from "@/components/AuthContext";
+import EnquiryModal from "@/components/EnquiryModal";
+
+export default function PropertyDetailsPage({ params: paramsPromise }) {
+  const params = use(paramsPromise);
+  const slug = params.slug;
+
+  const { customer, setShowLoginModal } = useAuth();
+
+  const [property, setProperty] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [showFullDesc, setShowFullDesc] = useState(false);
+
+  // Enquiry modal trigger states
+  const [enquiryOpen, setEnquiryOpen] = useState(false);
+  const [enquiryType, setEnquiryType] = useState("Enquiry");
+
+  useEffect(() => {
+    const fetchPropertyDetails = async () => {
+      if (!slug) return;
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await apiClient.get(`/properties/${slug}`);
+        setProperty(res.data?.data || res.data || null);
+      } catch (err) {
+        console.error("Failed to fetch property details", err);
+        setError("We couldn't find the details for this property.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPropertyDetails();
+  }, [slug]);
+
+  const handleActionClick = (type) => {
+    if (!customer) {
+      setShowLoginModal(true);
+    } else {
+      setEnquiryType(type);
+      setEnquiryOpen(true);
+    }
+  };
+
+  const handleEnquirySuccess = (enquiryData) => {
+    // Handled visually in EnquiryModal success state panel
+  };
+
+  const formatPrice = (price) => {
+    if (!price) return "Contact for Price";
+    if (price >= 10000000) {
+      return `₹ ${(price / 10000000).toFixed(2)} Cr.`;
+    }
+    if (price >= 100000) {
+      return `₹ ${(price / 100000).toFixed(2)} L.`;
+    }
+    return `₹ ${price.toLocaleString("en-IN")}`;
+  };
+
+  const getRelativeTimeStr = (createdAt) => {
+    if (!createdAt) return "Updated recently";
+    const diffMs = new Date() - new Date(createdAt);
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    if (diffDays <= 0) return "Updated today";
+    if (diffDays === 1) return "Updated 1 day ago";
+    return `Updated ${diffDays} days ago`;
+  };
+
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3">
+        <div className="w-12 h-12 border-4 border-gray-200 border-t-black rounded-full animate-spin"></div>
+        <p className="text-gray-500 font-semibold text-sm">Loading details...</p>
+      </div>
+    );
+  }
+
+  if (error || !property) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-20 text-center">
+        <span className="text-5xl">⚠️</span>
+        <h2 className="text-2xl font-bold text-gray-900 mt-4">Property Not Found</h2>
+        <p className="text-gray-500 text-sm mt-2">{error || "This listing is unavailable or has been removed."}</p>
+        <Link href="/" className="mt-6 inline-block px-5 py-2.5 bg-black text-white text-sm font-bold rounded-lg">
+          Back to Home
+        </Link>
+      </div>
+    );
+  }
+
+  const hasImage = Array.isArray(property.images) && property.images.length > 0;
+  const mainImage = hasImage ? property.images[0] : "/hero_bg.png";
+
+  return (
+    <div className="bg-gray-50/40 min-h-screen pb-20">
+      
+      {/* Breadcrumbs Navigation */}
+      <div className="bg-white border-b border-gray-100 py-3.5">
+        <div className="max-w-6xl mx-auto px-4 text-xs sm:text-sm text-gray-500">
+          <Link href="/" className="hover:text-black">Home</Link>
+          <span className="mx-2">&gt;</span>
+          <span className="hover:text-black capitalize">Property for {property.listingType} in {property.city?.name || "City"}</span>
+          <span className="mx-2">&gt;</span>
+          <span className="text-gray-900 font-medium">{property.areaValue} {property.areaUnit || "Sq-Ft"}</span>
+        </div>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-4 mt-8">
+        
+        {/* Header segment */}
+        <div className="mb-6">
+          <p className="text-gray-500 text-xs sm:text-sm font-semibold tracking-wider">
+            {property.locality?.name || "Local Area"}{property.city?.name ? `, ${property.city.name}` : ""}
+          </p>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight mt-1.5">
+            {property.title}
+          </h1>
+          <p className="text-gray-400 text-xs mt-1">
+            Listing ID: #{property._id?.substring(18).toUpperCase() || "N/A"}
+          </p>
+        </div>
+
+        {/* Grid Layout Container */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+          
+          {/* Left Main Details Column */}
+          <div className="lg:col-span-2 space-y-6">
+            
+            {/* Image Slider / Static Hero */}
+            <div className="bg-gray-200 rounded-xl overflow-hidden shadow-sm h-[300px] sm:h-[450px]">
+              <img
+                src={mainImage}
+                alt={property.title}
+                className="w-full h-full object-cover"
+              />
+            </div>
+
+            {/* Description details */}
+            <div className="bg-white p-6 rounded-xl border border-gray-200/80">
+              <h3 className="text-lg font-bold text-gray-900 mb-3">Property Details</h3>
+              <p className={`text-gray-600 text-sm leading-relaxed ${!showFullDesc && "line-clamp-4"}`}>
+                {property.description || "No description provided for this property listing."}
+              </p>
+              {property.description && property.description.length > 250 && (
+                <button
+                  onClick={() => setShowFullDesc(!showFullDesc)}
+                  className="mt-3 text-xs font-bold text-black border-b border-black pb-0.5 hover:text-neutral-700 transition"
+                >
+                  {showFullDesc ? "Read less" : "Read more"}
+                </button>
+              )}
+            </div>
+
+            {/* Specifications Matrix Grid */}
+            <div className="bg-white p-6 rounded-xl border border-gray-200/80">
+              <h3 className="text-lg font-bold text-gray-900 mb-4">Property Information</h3>
+              
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 text-sm">
+                <div>
+                  <span className="text-xs text-gray-400 block font-semibold uppercase tracking-wider">Listing Type</span>
+                  <span className="font-bold text-gray-900 block mt-1">{property.listingType || "Sale"}</span>
+                </div>
+
+                <div>
+                  <span className="text-xs text-gray-400 block font-semibold uppercase tracking-wider">Building Type</span>
+                  <span className="font-bold text-gray-900 block mt-1">{property.sectorType || "Residential"}</span>
+                </div>
+
+                <div>
+                  <span className="text-xs text-gray-400 block font-semibold uppercase tracking-wider">Property Type</span>
+                  <span className="font-bold text-gray-900 block mt-1">{property.propertyType || "Apartment"}</span>
+                </div>
+
+                <div>
+                  <span className="text-xs text-gray-400 block font-semibold uppercase tracking-wider">City</span>
+                  <span className="font-bold text-gray-900 block mt-1">{property.city?.name || "-"}</span>
+                </div>
+
+                <div>
+                  <span className="text-xs text-gray-400 block font-semibold uppercase tracking-wider">Locality</span>
+                  <span className="font-bold text-gray-900 block mt-1">{property.locality?.name || "-"}</span>
+                </div>
+
+                {property.project && (
+                  <div>
+                    <span className="text-xs text-gray-400 block font-semibold uppercase tracking-wider">Project</span>
+                    <span className="font-bold text-gray-900 block mt-1">{property.project.name || "-"}</span>
+                  </div>
+                )}
+
+                <div>
+                  <span className="text-xs text-gray-400 block font-semibold uppercase tracking-wider">Price</span>
+                  <span className="font-bold text-gray-900 block mt-1">{formatPrice(property.price)}</span>
+                </div>
+
+                <div>
+                  <span className="text-xs text-gray-400 block font-semibold uppercase tracking-wider">Area Size</span>
+                  <span className="font-bold text-gray-900 block mt-1">{property.areaValue} {property.areaUnit}</span>
+                </div>
+
+                {property.facing && (
+                  <div>
+                    <span className="text-xs text-gray-400 block font-semibold uppercase tracking-wider">Facing</span>
+                    <span className="font-bold text-gray-900 block mt-1">{property.facing}</span>
+                  </div>
+                )}
+
+                {property.floor !== null && property.floor !== undefined && (
+                  <div>
+                    <span className="text-xs text-gray-400 block font-semibold uppercase tracking-wider">Floor</span>
+                    <span className="font-bold text-gray-900 block mt-1">{property.floor}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+          </div>
+
+          {/* Right Action Sidebar Column */}
+          <div className="space-y-4">
+            
+            {/* Price Box */}
+            <div className="bg-white p-6 rounded-xl border border-gray-200/80 space-y-5">
+              <div>
+                <span className="text-2xl sm:text-3xl font-black text-gray-900">
+                  {formatPrice(property.price)}
+                </span>
+                {property.listingType === "Rent" && (
+                  <span className="text-gray-500 text-sm font-medium"> / month</span>
+                )}
+              </div>
+
+              <div className="divide-y divide-gray-100 text-sm">
+                <div className="py-2.5 flex justify-between">
+                  <span className="text-gray-500">Area Value</span>
+                  <span className="font-bold text-gray-900">{property.areaValue} {property.areaUnit}</span>
+                </div>
+                {property.facing && (
+                  <div className="py-2.5 flex justify-between">
+                    <span className="text-gray-500">Facing Direction</span>
+                    <span className="font-bold text-gray-900">{property.facing}</span>
+                  </div>
+                )}
+                <div className="py-2.5 flex justify-between">
+                  <span className="text-gray-500">Status</span>
+                  <span className="font-bold text-green-600">{property.bookingStatus}</span>
+                </div>
+                <div className="py-2.5 flex justify-between">
+                  <span className="text-gray-500">Last Action</span>
+                  <span className="text-gray-600 text-xs mt-0.5">{getRelativeTimeStr(property.createdAt)}</span>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="pt-2 flex flex-col gap-2.5">
+                <button
+                  onClick={() => handleActionClick("Enquiry")}
+                  className="w-full py-3 border border-gray-300 text-black text-sm font-bold rounded-lg hover:bg-gray-50 transition cursor-pointer"
+                >
+                  Enquire Now
+                </button>
+                
+                <button
+                  onClick={() => handleActionClick("Call Request")}
+                  className="w-full py-3 bg-[#0d5c46] hover:bg-[#093f30] text-white text-sm font-bold rounded-lg transition cursor-pointer"
+                >
+                  Request a Call
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      {/* Enquiry Submission Dialog */}
+      <EnquiryModal
+        open={enquiryOpen}
+        onClose={() => setEnquiryOpen(false)}
+        propertyId={property._id}
+        enquiryType={enquiryType}
+        onSuccess={handleEnquirySuccess}
+      />
+
+    </div>
+  );
+}

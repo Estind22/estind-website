@@ -1,0 +1,114 @@
+/* blog.module.css */
+
+.postStyle {
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: #374151; /* gray-700 */
+}
+
+/* Markdown elements styling */
+.postStyle h1 {
+  font-size: 2.25rem;
+  font-weight: 800;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid #e5e7eb; /* gray-200 */
+  color: #111827; /* gray-900 */
+  letter-spacing: -0.025em;
+}
+
+.postStyle h2 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  color: #1f2937; /* gray-800 */
+}
+
+.postStyle h3,
+.postStyle h4,
+.postStyle h5 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+  color: #1f2937;
+}
+
+.postStyle p {
+  margin-bottom: 1.25rem;
+  color: #4b5563; /* gray-600 */
+}
+
+.postStyle ul {
+  list-style-type: disc;
+  padding-left: 1.75rem;
+  margin-bottom: 1.25rem;
+  color: #4b5563;
+}
+
+.postStyle ol {
+  list-style-type: decimal;
+  padding-left: 1.75rem;
+  margin-bottom: 1.25rem;
+  color: #4b5563;
+}
+
+.postStyle li {
+  margin-bottom: 0.35rem;
+}
+
+.postStyle img {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  margin: 1.75rem 0;
+  border: 1px solid #e5e7eb;
+}
+
+/* Table Styles */
+.postStyle table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2rem 0;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+  display: table;
+}
+
+.postStyle th {
+  background-color: #f3f4f6;
+  color: #111827;
+  font-weight: 600;
+  text-align: left;
+  padding: 14px 18px;
+}
+
+.postStyle td {
+  padding: 14px 18px;
+  border-bottom: 1px solid #e5e7eb;
+  color: #4b5563;
+}
+
+.postStyle tr:last-child td {
+  border-bottom: none;
+}
+
+.postStyle tr:nth-child(even) {
+  background-color: #f9fafb;
+}
+
+.postStyle tr:hover {
+  background-color: #f3f4f6;
+}
+
+/* Responsive tables */
+@media (max-width: 768px) {
+  .postStyle table {
+    display: block;
+    overflow-x: auto;
+  }
+}
