@@ -1,11 +1,13 @@
 import React from 'react';
 import BlogList from './components/BlogList';
+import { API_ROUTES } from '@/lib/api';
 
 export const revalidate = 60; // SSR revalidation time in seconds
 
 async function fetchBlogs() {
   try {
-    const res = await fetch("http://localhost:8000/api/v1/blogs?status=published", {
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+    const res = await fetch(`${apiBase}${API_ROUTES.BLOGS}?status=published`, {
       next: { revalidate: 60 }
     });
     if (!res.ok) {

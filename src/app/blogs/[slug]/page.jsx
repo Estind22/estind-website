@@ -2,14 +2,15 @@ import React from "react";
 import Link from "next/link";
 import BlogData from "../components/BlogData";
 import LatestBlogsSidebar from "../components/LatestBlogsSidebar";
+import { API_ROUTES } from "@/lib/api";
 
 export const revalidate = 60;
 
-const BACKEND_URL = "http://localhost:8000/api/v1";
+const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
 async function getBlogData(slug) {
   try {
-    const res = await fetch(`${BACKEND_URL}/blogs/slug/${slug}`, {
+    const res = await fetch(`${BACKEND_URL}${API_ROUTES.BLOG_BY_SLUG(slug)}`, {
       next: { revalidate: 60 },
     });
     if (!res.ok) return null;
@@ -22,7 +23,7 @@ async function getBlogData(slug) {
 
 async function getLatestBlogs(limit = 3) {
   try {
-    const res = await fetch(`${BACKEND_URL}/blogs/latest?limit=${limit}`, {
+    const res = await fetch(`${BACKEND_URL}${API_ROUTES.BLOGS_LATEST(limit)}`, {
       next: { revalidate: 60 },
     });
     if (!res.ok) return [];

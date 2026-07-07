@@ -33,11 +33,16 @@ export const API_ROUTES = {
 
   // Blogs
   BLOGS: "/blogs",
-  BLOG_BY_SLUG: (slug) => `/blogs/${slug}`,
+  BLOG_BY_SLUG: (slug) => `/blogs/slug/${slug}`,
+  BLOGS_LATEST: (limit = 3) => `/blogs/latest?limit=${limit}`,
 
   // Policies
   POLICIES: "/policy",
   POLICY_BY_SLUG: (slug) => `/policy/${slug}`,
+
+  // Properties
+  PROPERTIES: "/properties",
+  PROPERTY_BY_SLUG: (slug) => `/properties/${slug}`,
 
   // Customers Auth
   CUSTOMER_OTP_REQUEST: "/customers/otp/request",

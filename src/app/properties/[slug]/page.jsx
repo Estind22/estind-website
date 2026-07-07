@@ -28,7 +28,7 @@ export default function PropertyDetailsPage({ params: paramsPromise }) {
       setLoading(true);
       setError(null);
       try {
-        const res = await apiClient.get(`/properties/${slug}`);
+        const res = await apiClient.get(API_ROUTES.PROPERTY_BY_SLUG(slug));
         setProperty(res.data?.data || res.data || null);
       } catch (err) {
         console.error("Failed to fetch property details", err);
