@@ -2,11 +2,14 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import apiClient, { API_ROUTES } from "@/lib/api";
+import { Dialog, DialogTitle, DialogContent, Button, Typography, Grid, IconButton, Box } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
+import LocationOnIcon from "@mui/icons-material/LocationOn";
 
 const LocationContext = createContext();
 
 export function LocationProvider({ children }) {
-  const [selectedCity, setSelectedCity] = useState(null); // stores the matched city object
+  const [selectedCity, setSelectedCity] = useState(null);
   const [allCities, setAllCities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -54,18 +57,14 @@ export function LocationProvider({ children }) {
 
             if (detectedCityName) {
               const queryName = detectedCityName.toLowerCase();
-              // Try to find a match in our seeded/active cities database
               const matched = citiesList.find((c) => {
                 const nameMatch = c.name.toLowerCase().includes(queryName) || queryName.includes(c.name.toLowerCase());
-                
-                // Check if any of the alternateNames array match the queryName
                 const altMatch = Array.isArray(c.alternateNames) && c.alternateNames.some(
                   (alt) => alt.toLowerCase().includes(queryName) || queryName.includes(alt.toLowerCase())
                 );
-                
                 return nameMatch || altMatch;
               });
-              console.log("📍 Match result with DB active cities (including alternateNames):", matched ? matched.name : "None");
+              console.log("📍 Match result with DB active cities:", matched ? matched.name : "None");
               
               if (matched) {
                 setSelectedCity(matched);
@@ -98,7 +97,6 @@ export function LocationProvider({ children }) {
       if (stored) {
         try {
           const parsed = JSON.parse(stored);
-          // Verify if it is still in the active list
           const stillActive = citiesList.find((c) => c._id === parsed._id);
           if (stillActive) {
             setSelectedCity(stillActive);
@@ -113,7 +111,6 @@ export function LocationProvider({ children }) {
       // Try browser geolocation
       const detected = await detectLocation(citiesList);
       if (!detected) {
-        // If not detected, open selection modal
         setShowModal(true);
       }
       setLoading(false);
@@ -141,45 +138,80 @@ export function LocationProvider({ children }) {
     >
       {children}
 
-      {/* Elegant glassmorphic selection modal */}
-      {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md px-4 animate-fadeIn">
-          <div className="bg-white rounded-2xl p-6 sm:p-8 w-full max-w-lg shadow-2xl border border-white/20 transform transition-all scale-100 duration-300">
-            <h3 className="text-2xl font-bold text-gray-900 mb-2">Select Your City</h3>
-            <p className="text-gray-500 text-sm mb-6">
-              Please choose your city to view the services and properties available in your area.
-            </p>
+      {/* Elegant MUI Dialog Modal for City Selection */}
+      <Dialog
+        open={showModal}
+        onClose={() => selectedCity && setShowModal(false)}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: "16px",
+            p: 1.5,
+            boxShadow: "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)"
+          }
+        }}
+      >
+        <DialogTitle sx={{ m: 0, p: 2, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <Typography variant="h6" fontWeight="bold" color="text.primary">
+            Select Your City
+          </Typography>
+          {selectedCity && (
+            <IconButton onClick={() => setShowModal(false)} size="small">
+              <CloseIcon />
+            </IconButton>
+          )}
+        </DialogTitle>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-72 overflow-y-auto mb-6 pr-1">
-              {allCities.map((city) => (
+        <DialogContent sx={{ p: 2, pt: 0 }}>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+            Please choose your city to view the services and properties available in your area.
+          </Typography>
+
+          <Grid container spacing={2} sx={{ maxHeight: "320px", overflowY: "auto", pr: 0.5 }}>
+            {allCities.map((city) => (
+              <Grid item xs={12} sm={6} key={city._id}>
                 <button
-                  key={city._id}
                   onClick={() => changeCity(city)}
-                  className="flex items-center gap-3 p-3 text-left rounded-xl border border-gray-200 hover:border-black/60 hover:bg-gray-50 transition duration-200 group"
+                  className="w-full flex items-center gap-3 p-3 text-left rounded-xl border border-gray-200 hover:border-black/60 hover:bg-gray-50 transition duration-200 group"
+                  style={{ background: "none", cursor: "pointer" }}
                 >
-                  <span className="text-2xl group-hover:scale-110 transition-transform duration-200">
+                  <span className="text-xl group-hover:scale-110 transition-transform duration-200">
                     {city.icon || "🏙️"}
                   </span>
-                  <div>
-                    <span className="font-semibold text-gray-800 text-sm block">
-                      {city.name}
-                    </span>
-                  </div>
+                  <Typography variant="subtitle2" fontWeight="bold" sx={{ color: "text.primary", fontSize: "0.85rem" }}>
+                    {city.name}
+                  </Typography>
                 </button>
-              ))}
-            </div>
+              </Grid>
+            ))}
+          </Grid>
 
-            {selectedCity && (
-              <button
+          {selectedCity && (
+            <Box sx={{ mt: 3 }}>
+              <Button
+                variant="outlined"
+                fullWidth
                 onClick={() => setShowModal(false)}
-                className="w-full py-2.5 text-center text-sm font-semibold rounded-lg bg-gray-100 hover:bg-gray-200 transition text-gray-700"
+                sx={{
+                  borderRadius: "10px",
+                  py: 1,
+                  textTransform: "none",
+                  fontWeight: "bold",
+                  color: "text.secondary",
+                  borderColor: "divider",
+                  "&:hover": {
+                    borderColor: "text.primary",
+                    backgroundColor: "rgba(0,0,0,0.02)"
+                  }
+                }}
               >
                 Cancel
-              </button>
-            )}
-          </div>
-        </div>
-      )}
+              </Button>
+            </Box>
+          )}
+        </DialogContent>
+      </Dialog>
     </LocationContext.Provider>
   );
 }

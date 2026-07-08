@@ -44,7 +44,7 @@ export default function PropertiesGroup({ group }) {
   return (
     <div
       className="p-6 sm:p-8 rounded-2xl border mb-8 transition-all"
-      style={{ 
+      style={{
         backgroundColor: group.backgroundColor || "#ffffff",
         borderColor: theme.isDarkBg ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.08)"
       }}
@@ -127,7 +127,7 @@ export default function PropertiesGroup({ group }) {
                       const locSlug = p.locality?.slug || "locality";
                       const citySlug = p.city?.slug || "city";
                       const seoSlug = `${p.slug}-for-${typeSlug}-in-${locSlug}-in-${citySlug}`;
-                      
+
                       return (
                         <Button
                           variant="outlined"

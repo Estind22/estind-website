@@ -101,10 +101,10 @@ export default function Navbar() {
           {/* Right Side: Post Property & Cart & Profile */}
           <div className="hidden lg:flex items-center gap-6">
             <Link
-              href="/post-property"
+              href="/contact"
               className="px-5 py-2.5 rounded-full bg-zinc-800/60 hover:bg-zinc-800 text-sm font-semibold border border-zinc-800 text-zinc-100 hover:text-white transition-all shadow-md shadow-black/10"
             >
-              Post Property
+              Contact
             </Link>
 
             {/* Cart Icon Toggler Badge */}
@@ -240,11 +240,11 @@ export default function Navbar() {
 
             <div className="pt-2 flex flex-col gap-3">
               <Link
-                href="/post-property"
+                href="/contact"
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-full text-center px-4 py-3 rounded-full bg-zinc-800 text-sm font-semibold hover:bg-zinc-700 text-white"
               >
-                Post Property
+                Contact
               </Link>
 
               {customer ? (
