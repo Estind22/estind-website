@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLocation } from "@/components/LocationContext";
 import { API_ROUTES } from "@/lib/api";
 import BlogCard from "@/app/blogs/components/BlogCard";
+import DownloadApp from "@/components/DownloadApp";
 
 // Import MUI Icons
 import CompostIcon from "@mui/icons-material/Compost";
@@ -205,58 +206,7 @@ export default function AboutPage() {
       </section>
 
       {/* 4. Download Our Mobile App Section */}
-      <section className="bg-[#e9ecef] py-16 lg:py-20 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* Left Content */}
-            <div className="lg:col-span-6 text-left space-y-6">
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-zinc-900 tracking-tight leading-tight">
-                Get Real Estate in your Mobile
-              </h2>
-              <p className="text-zinc-600 text-base sm:text-lg max-w-xl leading-relaxed">
-                With our app, spend less time searching and more time at your dream home. Download and experience our mobile app now!
-              </p>
-              <div className="flex flex-row flex-wrap gap-4 pt-2">
-                <a
-                  href="#"
-                  className="hover:scale-105 transition-transform duration-200"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <img
-                    src="/gp.png"
-                    alt="Get it on Google Play"
-                    className="h-[48px] w-auto object-contain rounded-lg"
-                  />
-                </a>
-                <a
-                  href="#"
-                  className="hover:scale-105 transition-transform duration-200"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <img
-                    src="/ios.png"
-                    alt="Download on the App Store"
-                    className="h-[48px] w-auto object-contain rounded-lg"
-                  />
-                </a>
-              </div>
-            </div>
-
-            {/* Right Image */}
-            <div className="lg:col-span-6 flex justify-center lg:justify-end">
-              <div className="relative max-w-[550px] w-full">
-                <img
-                  src="/about3.png"
-                  alt="Estind Mobile App Mockups"
-                  className="w-full h-auto object-contain drop-shadow-2xl"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <DownloadApp />
 
       {/* 5. Latest Blogs Section */}
       <section className="py-20 bg-white">

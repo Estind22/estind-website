@@ -13,6 +13,7 @@ export function LocationProvider({ children }) {
   const [allCities, setAllCities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
 
   // Fetch active cities from backend
   const fetchCities = async () => {
@@ -123,7 +124,12 @@ export function LocationProvider({ children }) {
     setSelectedCity(city);
     localStorage.setItem("estind-selected-city", JSON.stringify(city));
     setShowModal(false);
+    setSearchTerm("");
   };
+
+  const filteredCities = allCities.filter(c => 
+    c.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <LocationContext.Provider
@@ -138,78 +144,79 @@ export function LocationProvider({ children }) {
     >
       {children}
 
-      {/* Elegant MUI Dialog Modal for City Selection */}
+      {/* Interactive, Minimalistic Dialog Modal for City Selection */}
       <Dialog
         open={showModal}
-        onClose={() => selectedCity && setShowModal(false)}
+        onClose={() => selectedCity && { ...setShowModal(false), ...setSearchTerm("") }}
         maxWidth="xs"
         fullWidth
         PaperProps={{
           sx: {
-            borderRadius: "16px",
-            p: 1.5,
-            boxShadow: "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)"
+            borderRadius: "24px",
+            p: 1,
+            boxShadow: "0 25px 50px -12px rgb(0 0 0 / 0.12)",
+            backgroundColor: "#f8fafc" // soft off-white bg
           }
         }}
       >
-        <DialogTitle sx={{ m: 0, p: 2, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <Typography variant="h6" fontWeight="bold" color="text.primary">
-            Select Your City
+        <DialogTitle sx={{ m: 0, p: 2.5, display: "flex", justifyBetween: "center", alignItems: "center", backgroundColor: "#f8fafc" }}>
+          <Typography variant="h6" fontWeight="900" color="text.primary" sx={{ letterSpacing: "-0.025em" }}>
+            Select City
           </Typography>
           {selectedCity && (
-            <IconButton onClick={() => setShowModal(false)} size="small">
-              <CloseIcon />
+            <IconButton 
+              onClick={() => { setShowModal(false); setSearchTerm(""); }} 
+              size="small"
+              sx={{ color: "text.secondary", ml: "auto" }}
+            >
+              <CloseIcon fontSize="small" />
             </IconButton>
           )}
         </DialogTitle>
 
-        <DialogContent sx={{ p: 2, pt: 0 }}>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-            Please choose your city to view the services and properties available in your area.
-          </Typography>
+        <DialogContent sx={{ p: 2.5, pt: 0, backgroundColor: "#f8fafc" }}>
+          
+          {/* Minimalist Search Bar */}
+          <input
+            type="text"
+            placeholder="Search for your city..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full px-4 py-3 mb-4 bg-white border border-zinc-200 focus:border-zinc-500 rounded-xl text-sm font-semibold focus:outline-none transition-all placeholder:text-zinc-400 shadow-sm"
+          />
 
-          <Grid container spacing={2} sx={{ maxHeight: "320px", overflowY: "auto", pr: 0.5 }}>
-            {allCities.map((city) => (
-              <Grid item xs={12} sm={6} key={city._id}>
-                <button
-                  onClick={() => changeCity(city)}
-                  className="w-full flex items-center gap-3 p-3 text-left rounded-xl border border-gray-200 hover:border-black/60 hover:bg-gray-50 transition duration-200 group"
-                  style={{ background: "none", cursor: "pointer" }}
-                >
-                  <span className="text-xl group-hover:scale-110 transition-transform duration-200">
-                    {city.icon || "🏙️"}
-                  </span>
-                  <Typography variant="subtitle2" fontWeight="bold" sx={{ color: "text.primary", fontSize: "0.85rem" }}>
-                    {city.name}
-                  </Typography>
-                </button>
-              </Grid>
-            ))}
-          </Grid>
-
-          {selectedCity && (
-            <Box sx={{ mt: 3 }}>
-              <Button
-                variant="outlined"
-                fullWidth
-                onClick={() => setShowModal(false)}
-                sx={{
-                  borderRadius: "10px",
-                  py: 1,
-                  textTransform: "none",
-                  fontWeight: "bold",
-                  color: "text.secondary",
-                  borderColor: "divider",
-                  "&:hover": {
-                    borderColor: "text.primary",
-                    backgroundColor: "rgba(0,0,0,0.02)"
-                  }
-                }}
-              >
-                Cancel
-              </Button>
-            </Box>
-          )}
+          <div className="max-h-[300px] overflow-y-auto pr-1 scrollbar-thin">
+            {filteredCities.length === 0 ? (
+              <div className="text-center py-8 text-zinc-400 text-xs font-bold">
+                No active locations found matching "{searchTerm}"
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-3">
+                {filteredCities.map((city) => {
+                  const isActive = city._id === selectedCity?._id;
+                  return (
+                    <button
+                      key={city._id}
+                      onClick={() => changeCity(city)}
+                      className={`flex flex-col items-center justify-center p-4 rounded-xl border text-center transition-all duration-200 group ${
+                        isActive
+                          ? "bg-zinc-950 text-white border-zinc-950 shadow-md scale-[1.03]"
+                          : "bg-white hover:bg-zinc-50 border-zinc-150 hover:border-zinc-300 shadow-sm"
+                      }`}
+                      style={{ cursor: "pointer" }}
+                    >
+                      <span className="text-2xl mb-1.5 group-hover:scale-110 transition-transform duration-200">
+                        {city.icon || "🏙️"}
+                      </span>
+                      <span className={`text-xs font-bold tracking-tight ${isActive ? "text-white" : "text-zinc-800"}`}>
+                        {city.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </DialogContent>
       </Dialog>
     </LocationContext.Provider>

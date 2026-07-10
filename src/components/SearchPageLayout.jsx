@@ -14,6 +14,9 @@ import MeetingRoomIcon from "@mui/icons-material/MeetingRoom";
 import CompassCalibrationIcon from "@mui/icons-material/CompassCalibration";
 import EscalatorIcon from "@mui/icons-material/Escalator";
 import FilterListIcon from "@mui/icons-material/FilterList";
+import EnquiryModal from "@/components/EnquiryModal";
+import PropertyCard from "@/components/PropertyCard";
+import { useAuth } from "@/components/AuthContext";
 
 const BUDGET_BUY_OPTIONS = [
   { label: "Min", value: "" },
@@ -51,15 +54,20 @@ export default function SearchPageLayout({ mode = "Sale" }) {
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
+  const { customer, setShowLoginModal } = useAuth();
 
   // Parsing slug e.g. "properties-for-sale-in-noida"
   const rawSlug = params?.slug || "";
   const citySlug = rawSlug.split("-in-")[1] || "";
 
   const [city, setCity] = useState(null);
+  const [allLocalities, setAllLocalities] = useState([]);
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [enquiryOpen, setEnquiryOpen] = useState(false);
+  const [enquiryType, setEnquiryType] = useState("Enquiry");
+  const [selectedPropertyId, setSelectedPropertyId] = useState(null);
 
   // Sync state from query parameters
   const minPrice = searchParams.get("minPrice") || "";
@@ -67,6 +75,8 @@ export default function SearchPageLayout({ mode = "Sale" }) {
   const sectorType = searchParams.get("sectorType") || "Residential";
   const propertyTypes = searchParams.get("propertyType") ? searchParams.get("propertyType").split(",") : [];
   const bhks = searchParams.get("bhk") ? searchParams.get("bhk").split(",") : [];
+  const localities = searchParams.get("locality") ? searchParams.get("locality").split(",") : [];
+  const furnishingStatus = searchParams.get("furnishingStatus") || "";
 
   // Update URL search parameters (accepts a batch of updates to avoid router state race conditions)
   const updateQueryParams = (updates) => {
@@ -79,6 +89,14 @@ export default function SearchPageLayout({ mode = "Sale" }) {
       }
     });
     router.push(`${window.location.pathname}?${nextParams.toString()}`);
+  };
+
+  const handleModeSwitch = (newMode) => {
+    if (newMode === mode) return;
+    const modeSlug = newMode === "Sale" ? "sale" : "rent";
+    const targetPath = `/${modeSlug}/properties-for-${modeSlug}-in-${citySlug}`;
+    const currentQueryString = window.location.search;
+    router.push(`${targetPath}${currentQueryString}`);
   };
 
   // 1. Resolve city details by slug
@@ -107,6 +125,20 @@ export default function SearchPageLayout({ mode = "Sale" }) {
     loadCityAndData();
   }, [citySlug]);
 
+  // 1b. Load active localities in selected city
+  useEffect(() => {
+    if (!city?._id) return;
+    const fetchLocalities = async () => {
+      try {
+        const res = await apiClient.get("/localities", { params: { city: city._id, active: true } });
+        setAllLocalities(res.data?.data?.localities || res.data?.data || []);
+      } catch (err) {
+        console.error("Failed to load localities for search sidebar", err);
+      }
+    };
+    fetchLocalities();
+  }, [city]);
+
   // 2. Fetch properties matching active query filters
   useEffect(() => {
     if (!city?._id) return;
@@ -120,10 +152,12 @@ export default function SearchPageLayout({ mode = "Sale" }) {
             listingType: mode,
             active: "true",
             sectorType,
+            locality: localities.length > 0 ? localities.join(",") : undefined,
             propertyType: propertyTypes.length > 0 ? propertyTypes.join(",") : undefined,
             bhk: bhks.length > 0 ? bhks.map(b => b.replace(" BHK", "").replace(" BHK", "")).join(",") : undefined,
             minPrice: minPrice || undefined,
-            maxPrice: maxPrice || undefined
+            maxPrice: maxPrice || undefined,
+            furnishingStatus: furnishingStatus || undefined
           }
         });
         setProperties(res.data?.data?.properties || []);
@@ -152,12 +186,38 @@ export default function SearchPageLayout({ mode = "Sale" }) {
     updateQueryParams({ propertyType: next });
   };
 
+  const handleLocalityToggle = (locId) => {
+    const next = localities.includes(locId)
+      ? localities.filter(id => id !== locId)
+      : [...localities, locId];
+    updateQueryParams({ locality: next });
+  };
+
   const handleBhkToggle = (bhkText) => {
     const rawVal = bhkText.replace(" BHK", "");
     const next = bhks.includes(rawVal)
       ? bhks.filter(b => b !== rawVal)
       : [...bhks, rawVal];
     updateQueryParams({ bhk: next });
+  };
+
+  const handleFurnishingStatusToggle = (status) => {
+    const next = furnishingStatus === status ? "" : status;
+    updateQueryParams({ furnishingStatus: next });
+  };
+
+  const handleActionClick = (propId, type) => {
+    if (!customer) {
+      setShowLoginModal(true);
+    } else {
+      setSelectedPropertyId(propId);
+      setEnquiryType(type);
+      setEnquiryOpen(true);
+    }
+  };
+
+  const handleEnquirySuccess = (enquiryData) => {
+    // Handled visually in EnquiryModal success state panel
   };
 
   const budgetOptions = mode === "Sale" ? BUDGET_BUY_OPTIONS : BUDGET_RENT_OPTIONS;
@@ -196,9 +256,33 @@ export default function SearchPageLayout({ mode = "Sale" }) {
         
         {/* LEFT COLUMN: Filters Sidebar Card */}
         <div className="lg:col-span-3 bg-white rounded-2xl border border-zinc-200/80 p-5 shadow-xs space-y-6">
-          <div className="flex items-center gap-2 border-b border-zinc-100 pb-3">
-            <FilterListIcon className="w-5 h-5 text-zinc-800" />
-            <h2 className="text-lg font-black tracking-tight text-zinc-950">FILTERS</h2>
+          {/* 0. Listing Type Tab Switcher */}
+          <div className="space-y-2">
+            <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Listing Type</span>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => handleModeSwitch("Sale")}
+                className={`py-2 text-xs font-bold rounded-lg border transition ${
+                  mode === "Sale"
+                    ? "bg-zinc-950 text-white border-zinc-950"
+                    : "bg-white text-zinc-600 border-zinc-200 hover:border-zinc-300"
+                }`}
+              >
+                Buy
+              </button>
+              <button
+                type="button"
+                onClick={() => handleModeSwitch("Rent")}
+                className={`py-2 text-xs font-bold rounded-lg border transition ${
+                  mode === "Rent"
+                    ? "bg-zinc-950 text-white border-zinc-950"
+                    : "bg-white text-zinc-600 border-zinc-200 hover:border-zinc-300"
+                }`}
+              >
+                Rent
+              </button>
+            </div>
           </div>
 
           {/* 1. Budget dropdown selects */}
@@ -250,6 +334,32 @@ export default function SearchPageLayout({ mode = "Sale" }) {
             </div>
           </div>
 
+          {/* 2b. Localities Checklist */}
+          {allLocalities.length > 0 && (
+            <div className="space-y-2 pt-2 border-t border-zinc-100">
+              <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Localities</span>
+              <div className="flex flex-wrap gap-2 max-h-[150px] overflow-y-auto pr-1">
+                {allLocalities.map(loc => {
+                  const isSel = localities.includes(loc._id);
+                  return (
+                    <button
+                      key={loc._id}
+                      type="button"
+                      onClick={() => handleLocalityToggle(loc._id)}
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition ${
+                        isSel
+                          ? "bg-zinc-100 text-zinc-900 border-zinc-900"
+                          : "bg-white text-zinc-500 border-zinc-200 hover:border-zinc-300"
+                      }`}
+                    >
+                      {isSel ? "✓ " : ""} {loc.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* 3. Property Type List Checkboxes */}
           <div className="space-y-2">
             <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Property Type</span>
@@ -299,6 +409,30 @@ export default function SearchPageLayout({ mode = "Sale" }) {
               </div>
             </div>
           )}
+
+          {/* 5. Furnishing Status */}
+          <div className="space-y-2 pt-2 border-t border-zinc-100">
+            <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Furnishing Status</span>
+            <div className="flex flex-wrap gap-2">
+              {["Unfurnished", "Semi-Furnished", "Fully-Furnished"].map(status => {
+                const isSel = furnishingStatus === status;
+                return (
+                  <button
+                    key={status}
+                    type="button"
+                    onClick={() => handleFurnishingStatusToggle(status)}
+                    className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition ${
+                      isSel
+                        ? "bg-zinc-100 text-zinc-900 border-zinc-900"
+                        : "bg-white text-zinc-500 border-zinc-200 hover:border-zinc-300"
+                    }`}
+                  >
+                    {isSel ? "✓ " : ""} {status}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         {/* RIGHT COLUMN: Property Details Cards List */}
@@ -311,125 +445,32 @@ export default function SearchPageLayout({ mode = "Sale" }) {
           ) : properties.length === 0 ? (
             <div className="bg-white rounded-2xl p-10 border border-zinc-200 text-center py-20">
               <span className="text-5xl mb-4 block">🏡</span>
-              <h3 className="text-lg font-bold text-gray-900">No properties matching filters</h3>
+              <h3 className="text-lg font-bold text-gray-900 mt-4">No properties matching filters</h3>
               <p className="text-gray-500 text-sm mt-1 max-w-sm mx-auto">
                 Try widening your price range, toggling property types, or resetting search options.
               </p>
             </div>
           ) : (
             properties.map((prop) => (
-              <div
+              <PropertyCard
                 key={prop._id}
-                className="bg-white rounded-2xl border border-zinc-200/80 overflow-hidden flex flex-col md:flex-row hover:border-zinc-400 transition-all duration-300"
-              >
-                {/* Left side: Image layout */}
-                <div className="w-full md:w-[40%] h-56 md:h-auto min-h-[220px] bg-zinc-100 relative shrink-0">
-                  <img
-                    src={prop.images?.[0] || "/default_property.png"}
-                    alt={prop.title}
-                    className="w-full h-full object-cover"
-                  />
-                  {prop.bookingStatus && (
-                    <span className={`absolute top-3 left-3 px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider text-white ${
-                      prop.bookingStatus === "Available" ? "bg-emerald-600" : "bg-zinc-700"
-                    }`}>
-                      {prop.bookingStatus}
-                    </span>
-                  )}
-                </div>
-
-                {/* Right side: Information block */}
-                <div className="flex-1 p-5 sm:p-6 flex flex-col justify-between space-y-4">
-                  <div className="space-y-1">
-                    <h3 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight">
-                      {prop.title}
-                    </h3>
-                    <p className="text-xs font-semibold text-zinc-500">
-                      {prop.bhk ? `${prop.bhk} BHK ` : ""}{prop.propertyType} for {prop.listingType} in {prop.locality?.name || ""}, {prop.city?.name || ""}
-                    </p>
-                    <div className="text-lg sm:text-xl font-black text-black pt-1">
-                      {formatPriceLabel(prop.price)}
-                    </div>
-                  </div>
-
-                  {/* Specifications Grid */}
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-3 gap-x-2 text-zinc-700 text-xs font-semibold border-y border-zinc-100 py-3">
-                    <div className="flex items-center gap-1.5">
-                      <HomeIcon className="w-4 h-4 text-zinc-400" />
-                      <span>{prop.bhk ? `${prop.bhk} BHK` : ""} {prop.bathrooms ? `+ ${prop.bathrooms} Bath` : ""}</span>
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      <SquareFootIcon className="w-4 h-4 text-zinc-400" />
-                      <span>{prop.areaValue} {prop.areaUnit}</span>
-                    </div>
-
-                    {prop.furnishingStatus && (
-                      <div className="flex items-center gap-1.5">
-                        <CorporateFareIcon className="w-4 h-4 text-zinc-400" />
-                        <span>{prop.furnishingStatus}</span>
-                      </div>
-                    )}
-
-                    {prop.facing && (
-                      <div className="flex items-center gap-1.5">
-                        <CompassCalibrationIcon className="w-4 h-4 text-zinc-400" />
-                        <span>{prop.facing} Facing</span>
-                      </div>
-                    )}
-
-                    {prop.floor && (
-                      <div className="flex items-center gap-1.5">
-                        <EscalatorIcon className="w-4 h-4 text-zinc-400" />
-                        <span>Floor {prop.floor}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Description snippet */}
-                  {prop.description && (
-                    <p className="text-xs text-zinc-400 leading-relaxed line-clamp-2">
-                      {prop.description}
-                    </p>
-                  )}
-
-                  {/* Buttons Row */}
-                  <div className="flex items-center justify-between pt-2">
-                    <div className="flex gap-2">
-                      {/* WhatsApp Contact */}
-                      <a
-                        href={`https://wa.me/91${prop.keyman?.phoneNo || "9999999999"}?text=Hi, I am interested in property: ${prop.title}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center hover:bg-emerald-600 transition"
-                      >
-                        <WhatsAppIcon className="w-5 h-5" />
-                      </a>
-
-                      {/* Phone Call */}
-                      <a
-                        href={`tel:${prop.keyman?.phoneNo || ""}`}
-                        className="flex items-center gap-1.5 px-4 h-10 rounded-full border border-black hover:bg-zinc-50 text-black text-xs font-bold transition"
-                      >
-                        <PhoneIcon className="w-4 h-4" /> Call Now
-                      </a>
-                    </div>
-
-                    {/* View Details Page link */}
-                    <Link
-                      href={`/properties/${prop.slug}-for-${prop.listingType.toLowerCase()}-in-${prop.locality?.slug || "locality"}-in-${prop.city?.slug || "city"}`}
-                      className="px-5 h-10 rounded-full bg-black hover:bg-zinc-900 text-white text-xs font-bold flex items-center justify-center transition"
-                    >
-                      View Details
-                    </Link>
-                  </div>
-                </div>
-              </div>
+                prop={prop}
+                onActionClick={handleActionClick}
+              />
             ))
           )}
         </div>
 
       </div>
+
+      {/* Enquiry Submission Dialog */}
+      <EnquiryModal
+        open={enquiryOpen}
+        onClose={() => setEnquiryOpen(false)}
+        propertyId={selectedPropertyId}
+        enquiryType={enquiryType}
+        onSuccess={handleEnquirySuccess}
+      />
     </div>
   );
 }

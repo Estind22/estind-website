@@ -355,129 +355,84 @@ export default function CustomerProfilePage() {
 
       {/* TAB CONTENT PANELS */}
       <div className="pt-2">
-        {/* Tab 1: Orders (Nested Subcategory sidebar layout) */}
+        {/* Tab 1: Orders (Service Orders only) */}
         {activeTab === 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-            
-            {/* Sidebar Menu */}
-            <div className="md:col-span-3 space-y-1.5">
-              <button
-                onClick={() => setOrderCategory("services")}
-                className={`w-full text-left px-4 py-3 rounded-xl font-bold text-sm transition flex items-center justify-between ${
-                  orderCategory === "services" ? "bg-black text-white" : "bg-white text-zinc-600 hover:bg-zinc-100 border border-zinc-200"
-                }`}
-              >
-                <span>Services</span>
-                <ArrowForwardIosIcon sx={{ fontSize: 10, opacity: 0.6 }} />
-              </button>
-              <button
-                onClick={() => setOrderCategory("properties")}
-                className={`w-full text-left px-4 py-3 rounded-xl font-bold text-sm transition flex items-center justify-between ${
-                  orderCategory === "properties" ? "bg-black text-white" : "bg-white text-zinc-600 hover:bg-zinc-100 border border-zinc-200"
-                }`}
-              >
-                <span>Properties</span>
-                <ArrowForwardIosIcon sx={{ fontSize: 10, opacity: 0.6 }} />
-              </button>
-              <button
-                onClick={() => setOrderCategory("rent")}
-                className={`w-full text-left px-4 py-3 rounded-xl font-bold text-sm transition flex items-center justify-between ${
-                  orderCategory === "rent" ? "bg-black text-white" : "bg-white text-zinc-600 hover:bg-zinc-100 border border-zinc-200"
-                }`}
-              >
-                <span>Rent</span>
-                <ArrowForwardIosIcon sx={{ fontSize: 10, opacity: 0.6 }} />
-              </button>
+          <div className="space-y-6">
+            <div className="flex justify-between items-center">
+              <div>
+                <h3 className="text-lg font-bold text-gray-900">Service Orders</h3>
+                <p className="text-zinc-500 text-xs mt-0.5">Track your active and historical service bookings.</p>
+              </div>
             </div>
 
-            {/* Orders Listing area */}
-            <div className="md:col-span-9 space-y-5">
-              {orderCategory === "services" && (
-                <>
-                  {ordersLoading ? (
-                    <div className="text-center py-16 text-zinc-500 font-semibold text-sm">
-                      Loading orders...
+            <Divider />
+
+            {ordersLoading ? (
+              <div className="text-center py-16 text-zinc-500 font-semibold text-sm">
+                Loading orders...
+              </div>
+            ) : orders.length === 0 ? (
+              <div className="bg-white rounded-md border border-zinc-200 text-center py-16 px-4">
+                <Typography variant="h6" fontWeight="bold">No service orders placed yet</Typography>
+                <p className="text-zinc-500 text-sm mt-1">Browse our options to hire local care professionals.</p>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {orders.map((order) => (
+                  <Paper
+                    key={order._id}
+                    elevation={0}
+                    sx={{ p: 3, borderRadius: 3, border: 1, borderColor: "grey.200", bgcolor: "white" }}
+                  >
+                    {/* Order Card Header */}
+                    <div className="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-zinc-100">
+                      <div>
+                        <span className="text-[10px] text-zinc-400 font-bold block">ORDER NUMBER</span>
+                        <span className="font-mono text-sm font-black text-zinc-800">{order.orderId}</span>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-[10px] text-zinc-400 font-bold block">BOOKED ON</span>
+                        <span className="text-xs font-bold text-zinc-700">
+                          {new Date(order.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
+                        </span>
+                      </div>
                     </div>
-                  ) : orders.length === 0 ? (
-                    <div className="bg-white rounded-md border border-zinc-200 text-center py-16 px-4">
-                      <Typography variant="h6" fontWeight="bold">No service orders placed yet</Typography>
-                      <p className="text-zinc-500 text-sm mt-1">Browse our options to hire local care professionals.</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-6">
-                      {orders.map((order) => (
-                        <Paper
-                          key={order._id}
-                          elevation={0}
-                          sx={{ p: 3, borderRadius: 3, border: 1, borderColor: "grey.200", bgcolor: "white" }}
-                        >
-                          {/* Order Card Header */}
-                          <div className="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-zinc-100">
-                            <div>
-                              <span className="text-[10px] text-zinc-400 font-bold block">ORDER NUMBER</span>
-                              <span className="font-mono text-sm font-black text-zinc-800">{order.orderId}</span>
-                            </div>
-                            <div className="text-right">
-                              <span className="text-[10px] text-zinc-400 font-bold block">BOOKED ON</span>
-                              <span className="text-xs font-bold text-zinc-700">
-                                {new Date(order.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
-                              </span>
-                            </div>
-                          </div>
 
-                          {/* Nested Items List */}
-                          <div className="py-4 space-y-4">
-                            {order.items?.map((item) => (
-                              <div key={item._id} className="flex justify-between items-start gap-4">
-                                <div className="space-y-0.5">
-                                  <Typography variant="body2" fontWeight="700" color="text.primary">
-                                    {item.service?.name || "Service Package"}
-                                  </Typography>
-                                  <Typography variant="caption" color="text.secondary" display="block">
-                                    Price Snapshot: ₹{item.priceAtBooking}
-                                  </Typography>
-                                </div>
-                                <span className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full border ${getStatusBgColor(item.orderStatus)}`}>
-                                  {item.orderStatus}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-
-                          <Divider />
-
-                          {/* Order Footer Summary */}
-                          <div className="pt-3 flex justify-between items-center">
-                            <div>
-                              <span className="text-xs text-zinc-400 font-bold">Payment Status:</span>
-                              <span className="ml-1 text-xs font-extrabold text-zinc-700">{order.paymentStatus}</span>
-                            </div>
-                            <Typography variant="body2" fontWeight="950">
-                              Total Paid: ₹{order.total}
+                    {/* Nested Items List */}
+                    <div className="py-4 space-y-4">
+                      {order.items?.map((item) => (
+                        <div key={item._id} className="flex justify-between items-start gap-4">
+                          <div className="space-y-0.5">
+                            <Typography variant="body2" fontWeight="700" color="text.primary">
+                              {item.service?.name || "Service Package"}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary" display="block">
+                              Price Snapshot: ₹{item.priceAtBooking}
                             </Typography>
                           </div>
-                        </Paper>
+                          <span className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full border ${getStatusBgColor(item.orderStatus)}`}>
+                            {item.orderStatus}
+                          </span>
+                        </div>
                       ))}
                     </div>
-                  )}
-                </>
-              )}
 
-              {orderCategory === "properties" && (
-                <div className="bg-white rounded-md border border-zinc-200 text-center py-16 px-4">
-                  <Typography variant="h6" fontWeight="bold">No properties booked</Typography>
-                  <p className="text-zinc-500 text-sm mt-1">Browse buy listings to book property token amounts.</p>
-                </div>
-              )}
+                    <Divider />
 
-              {orderCategory === "rent" && (
-                <div className="bg-white rounded-md border border-zinc-200 text-center py-16 px-4">
-                  <Typography variant="h6" fontWeight="bold">No agreements found</Typography>
-                  <p className="text-zinc-500 text-sm mt-1">Rent listings require agreement completions to show here.</p>
-                </div>
-              )}
-            </div>
-
+                    {/* Order Footer Summary */}
+                    <div className="pt-3 flex justify-between items-center">
+                      <div>
+                        <span className="text-xs text-zinc-400 font-bold">Payment Status:</span>
+                        <span className="ml-1 text-xs font-extrabold text-zinc-700">{order.paymentStatus}</span>
+                      </div>
+                      <Typography variant="body2" fontWeight="950">
+                        Total Paid: ₹{order.total}
+                      </Typography>
+                    </div>
+                  </Paper>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

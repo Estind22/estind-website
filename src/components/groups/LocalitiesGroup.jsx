@@ -2,8 +2,10 @@
 
 import React from "react";
 import { Button } from "@mui/material";
+import { useLocation } from "@/components/LocationContext";
 
 export default function LocalitiesGroup({ group }) {
+  const { selectedCity } = useLocation();
   const localities = (Array.isArray(group.localities) ? group.localities : []).filter(
     (l) => l.active !== false
   );
@@ -72,49 +74,54 @@ export default function LocalitiesGroup({ group }) {
               : "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
           }
         >
-          {localities.map((l) => (
-            <div 
-              key={l._id}
-              className={`flex-shrink-0 p-4 border rounded-xl shadow-sm transition-all duration-300 flex flex-col justify-between h-[120px] ${
-                theme.cardBg
-              } ${
-                theme.isDarkBg ? "border-white/10" : "border-gray-100"
-              } ${
-                group.layoutType === "scroll" ? "w-[240px] sm:w-[260px]" : "w-full"
-              }`}
-            >
-              <div>
-                <h3 className={`font-bold text-base line-clamp-1 ${theme.cardTitle}`}>
-                  {l.name}
-                </h3>
-                <p className={`text-xs mt-0.5 ${theme.desc}`}>
-                  Explore properties in this sector
-                </p>
-              </div>
+          {localities.map((l) => {
+            const citySlug = l.city?.slug || selectedCity?.slug || "noida";
+            const targetHref = `/sale/properties-for-sale-in-${citySlug}?locality=${l._id}`;
 
-              <div className="pt-2 border-t border-dashed border-white/10 flex items-center justify-end">
-                <Button
-                  variant="outlined"
-                  size="small"
-                  href={`/localities/${l.slug || l._id}`}
-                  sx={{
-                    textTransform: "none",
-                    borderRadius: "2px",
-                    fontWeight: "bold",
-                    borderColor: theme.isDarkBg ? "white" : "black",
-                    color: theme.isDarkBg ? "white" : "black",
-                    width: "100%",
-                    "&:hover": {
+            return (
+              <div 
+                key={l._id}
+                className={`flex-shrink-0 p-4 border rounded-xl shadow-sm transition-all duration-300 flex flex-col justify-between h-[120px] ${
+                  theme.cardBg
+                } ${
+                  theme.isDarkBg ? "border-white/10" : "border-gray-100"
+                } ${
+                  group.layoutType === "scroll" ? "w-[240px] sm:w-[260px]" : "w-full"
+                }`}
+              >
+                <div>
+                  <h3 className={`font-bold text-base line-clamp-1 ${theme.cardTitle}`}>
+                    {l.name}
+                  </h3>
+                  <p className={`text-xs mt-0.5 ${theme.desc}`}>
+                    Explore properties in this sector
+                  </p>
+                </div>
+
+                <div className="pt-2 border-t border-dashed border-white/10 flex items-center justify-end">
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    href={targetHref}
+                    sx={{
+                      textTransform: "none",
+                      borderRadius: "2px",
+                      fontWeight: "bold",
                       borderColor: theme.isDarkBg ? "white" : "black",
-                      backgroundColor: theme.isDarkBg ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.04)"
-                    }
-                  }}
-                >
-                  View Details
-                </Button>
+                      color: theme.isDarkBg ? "white" : "black",
+                      width: "100%",
+                      "&:hover": {
+                        borderColor: theme.isDarkBg ? "white" : "black",
+                        backgroundColor: theme.isDarkBg ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.04)"
+                      }
+                    }}
+                  >
+                    View Details
+                  </Button>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

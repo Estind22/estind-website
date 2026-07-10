@@ -29,6 +29,67 @@ export default function Footer() {
 
   return (
     <footer className="bg-[#020617] text-zinc-400 border-t border-zinc-900 mt-auto">
+      {/* Dynamic SEO Link Directory */}
+      <div className="bg-[#030712] border-b border-zinc-900/60 py-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {/* Column 1: Buy - Popular Searches */}
+            <div className="space-y-3">
+              <h4 className="text-[11px] font-bold text-zinc-200 uppercase tracking-widest pb-1 border-b border-zinc-800">Buy Popular Searches</h4>
+              <ul className="space-y-1.5 text-xs">
+                <li><a href={`/sale/properties-for-sale-in-${selectedCity?.slug || "noida"}`} className="hover:text-white transition-colors">Property in {cityName}</a></li>
+                <li><a href={`/sale/properties-for-sale-in-${selectedCity?.slug || "noida"}?furnishingStatus=Fully-Furnished`} className="hover:text-white transition-colors">Gated Community Flats in {cityName}</a></li>
+                <li><a href={`/sale/properties-for-sale-in-${selectedCity?.slug || "noida"}`} className="hover:text-white transition-colors">No Brokerage Flats in {cityName}</a></li>
+                <li><a href={`/sale/properties-for-sale-in-${selectedCity?.slug || "noida"}?maxPrice=5000000`} className="hover:text-white transition-colors">Property under 50 Lakhs in {cityName}</a></li>
+                <li><a href={`/sale/properties-for-sale-in-${selectedCity?.slug || "noida"}?bhk=2`} className="hover:text-white transition-colors">2 BHK Flats in {cityName}</a></li>
+              </ul>
+            </div>
+
+            {/* Column 2: Buy - Property Type */}
+            <div className="space-y-3">
+              <h4 className="text-[11px] font-bold text-zinc-200 uppercase tracking-widest pb-1 border-b border-zinc-800">Buy Property Type</h4>
+              <ul className="space-y-1.5 text-xs">
+                <li><a href={`/sale/properties-for-sale-in-${selectedCity?.slug || "noida"}?propertyType=Apartment`} className="hover:text-white transition-colors">Flats in {cityName}</a></li>
+                <li><a href={`/sale/properties-for-sale-in-${selectedCity?.slug || "noida"}?propertyType=Builder%20Floor`} className="hover:text-white transition-colors">Builder Floor in {cityName}</a></li>
+                <li><a href={`/sale/properties-for-sale-in-${selectedCity?.slug || "noida"}?propertyType=Plot`} className="hover:text-white transition-colors">Plot in {cityName}</a></li>
+                <li><a href={`/sale/properties-for-sale-in-${selectedCity?.slug || "noida"}?propertyType=Villa`} className="hover:text-white transition-colors">Villa in {cityName}</a></li>
+                <li><a href={`/sale/properties-for-sale-in-${selectedCity?.slug || "noida"}?propertyType=Independent%20House`} className="hover:text-white transition-colors">Houses in {cityName}</a></li>
+                <li><a href={`/sale/properties-for-sale-in-${selectedCity?.slug || "noida"}?sectorType=Commercial&propertyType=Shop`} className="hover:text-white transition-colors">Shop in {cityName}</a></li>
+                <li><a href={`/sale/properties-for-sale-in-${selectedCity?.slug || "noida"}?sectorType=Commercial&propertyType=Office%20Space`} className="hover:text-white transition-colors">Office Space in {cityName}</a></li>
+              </ul>
+            </div>
+
+            {/* Column 3: Rent - Popular Searches & Types */}
+            <div className="space-y-3">
+              <h4 className="text-[11px] font-bold text-zinc-200 uppercase tracking-widest pb-1 border-b border-zinc-800">Rent Popular Searches</h4>
+              <ul className="space-y-1.5 text-xs">
+                <li><a href={`/rent/properties-for-rent-in-${selectedCity?.slug || "noida"}`} className="hover:text-white transition-colors">Property for Rent in {cityName}</a></li>
+                <li><a href={`/rent/properties-for-rent-in-${selectedCity?.slug || "noida"}?furnishingStatus=Fully-Furnished`} className="hover:text-white transition-colors">Furnished Flats for Rent</a></li>
+                <li><a href={`/rent/properties-for-rent-in-${selectedCity?.slug || "noida"}?furnishingStatus=Fully-Furnished`} className="hover:text-white transition-colors">Gated Community Flats for Rent</a></li>
+                <li><a href={`/rent/properties-for-rent-in-${selectedCity?.slug || "noida"}?propertyType=Builder%20Floor`} className="hover:text-white transition-colors">Builder Floor for Rent</a></li>
+                <li><a href={`/rent/properties-for-rent-in-${selectedCity?.slug || "noida"}?propertyType=Apartment`} className="hover:text-white transition-colors">Flats for Rent in {cityName}</a></li>
+                <li><a href={`/rent/properties-for-rent-in-${selectedCity?.slug || "noida"}?propertyType=PG`} className="hover:text-white transition-colors">Pg in {cityName}</a></li>
+                <li><a href={`/rent/properties-for-rent-in-${selectedCity?.slug || "noida"}?propertyType=Villa`} className="hover:text-white transition-colors">Villa for Rent in {cityName}</a></li>
+              </ul>
+            </div>
+
+            {/* Column 4: Rent - By BHK & Commercial */}
+            <div className="space-y-3">
+              <h4 className="text-[11px] font-bold text-zinc-200 uppercase tracking-widest pb-1 border-b border-zinc-800">Rent By BHK & Commercial</h4>
+              <ul className="space-y-1.5 text-xs">
+                <li><a href={`/rent/properties-for-rent-in-${selectedCity?.slug || "noida"}?bhk=1`} className="hover:text-white transition-colors">1 RK/1 BHK for Rent</a></li>
+                <li><a href={`/rent/properties-for-rent-in-${selectedCity?.slug || "noida"}?bhk=2`} className="hover:text-white transition-colors">2 BHK Flats for Rent</a></li>
+                <li><a href={`/rent/properties-for-rent-in-${selectedCity?.slug || "noida"}?bhk=3`} className="hover:text-white transition-colors">3 BHK Flats for Rent</a></li>
+                <li><a href={`/rent/properties-for-rent-in-${selectedCity?.slug || "noida"}?bhk=Studio`} className="hover:text-white transition-colors">Studio Apartments for Rent</a></li>
+                <li><a href={`/rent/properties-for-rent-in-${selectedCity?.slug || "noida"}?sectorType=Commercial&propertyType=Office%20Space`} className="hover:text-white transition-colors">Office Space for Rent</a></li>
+                <li><a href={`/rent/properties-for-rent-in-${selectedCity?.slug || "noida"}?sectorType=Commercial&propertyType=Shop`} className="hover:text-white transition-colors">Shop for Rent in {cityName}</a></li>
+                <li><a href={`/rent/properties-for-rent-in-${selectedCity?.slug || "noida"}?sectorType=Commercial&propertyType=Coworking%20Space`} className="hover:text-white transition-colors">Coworking Space for Rent</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Top section with columns */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
