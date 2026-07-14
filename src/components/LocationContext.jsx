@@ -45,13 +45,13 @@ export function LocationProvider({ children }) {
           try {
             const { latitude, longitude } = position.coords;
             console.log(`📍 Browser Coordinates obtained: Lat ${latitude}, Lon ${longitude}`);
-            
+
             const res = await fetch(
               `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`
             );
             const data = await res.json();
             console.log("📍 Nominatim API Response:", data);
-            
+
             const address = data?.address;
             const detectedCityName = address?.city || address?.town || address?.state_district || "";
             console.log("📍 Detected City Name from API:", detectedCityName);
@@ -66,7 +66,7 @@ export function LocationProvider({ children }) {
                 return nameMatch || altMatch;
               });
               console.log("📍 Match result with DB active cities:", matched ? matched.name : "None");
-              
+
               if (matched) {
                 setSelectedCity(matched);
                 localStorage.setItem("estind-selected-city", JSON.stringify(matched));
@@ -127,7 +127,7 @@ export function LocationProvider({ children }) {
     setSearchTerm("");
   };
 
-  const filteredCities = allCities.filter(c => 
+  const filteredCities = allCities.filter(c =>
     c.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -148,34 +148,47 @@ export function LocationProvider({ children }) {
       <Dialog
         open={showModal}
         onClose={() => selectedCity && { ...setShowModal(false), ...setSearchTerm("") }}
-        maxWidth="xs"
+        maxWidth="sm"
         fullWidth
         PaperProps={{
           sx: {
             borderRadius: "24px",
-            p: 1,
+            p: 1.5,
             boxShadow: "0 25px 50px -12px rgb(0 0 0 / 0.12)",
             backgroundColor: "#f8fafc" // soft off-white bg
           }
         }}
       >
-        <DialogTitle sx={{ m: 0, p: 2.5, display: "flex", justifyBetween: "center", alignItems: "center", backgroundColor: "#f8fafc" }}>
-          <Typography variant="h6" fontWeight="900" color="text.primary" sx={{ letterSpacing: "-0.025em" }}>
-            Select City
+        <DialogTitle sx={{ m: 0, p: 3, pb: 2, display: "flex", flexDirection: "column", gap: 0.5, position: "relative", backgroundColor: "#f8fafc" }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <LocationOnIcon sx={{ color: "zinc.900", fontSize: 24 }} />
+            <Typography variant="h5" fontWeight="900" color="text.primary" sx={{ letterSpacing: "-0.03em" }}>
+              Select City
+            </Typography>
+          </Box>
+          <Typography variant="caption" sx={{ color: "text.secondary", fontWeight: 600, mt: 0.5 }}>
+            Choose your location to view properties and services near you
           </Typography>
           {selectedCity && (
-            <IconButton 
-              onClick={() => { setShowModal(false); setSearchTerm(""); }} 
+            <IconButton
+              onClick={() => { setShowModal(false); setSearchTerm(""); }}
               size="small"
-              sx={{ color: "text.secondary", ml: "auto" }}
+              sx={{ 
+                position: "absolute", 
+                right: 20, 
+                top: 20, 
+                color: "text.secondary",
+                backgroundColor: "rgba(0, 0, 0, 0.04)",
+                "&:hover": { backgroundColor: "rgba(0, 0, 0, 0.08)" }
+              }}
             >
               <CloseIcon fontSize="small" />
             </IconButton>
           )}
         </DialogTitle>
 
-        <DialogContent sx={{ p: 2.5, pt: 0, backgroundColor: "#f8fafc" }}>
-          
+        <DialogContent sx={{ p: 3, pt: 0, backgroundColor: "#f8fafc" }}>
+
           {/* Minimalist Search Bar */}
           <input
             type="text"
@@ -185,32 +198,50 @@ export function LocationProvider({ children }) {
             className="w-full px-4 py-3 mb-4 bg-white border border-zinc-200 focus:border-zinc-500 rounded-xl text-sm font-semibold focus:outline-none transition-all placeholder:text-zinc-400 shadow-sm"
           />
 
-          <div className="max-h-[300px] overflow-y-auto pr-1 scrollbar-thin">
+          <div className="max-h-[380px] overflow-y-auto pr-1 scrollbar-thin">
             {filteredCities.length === 0 ? (
               <div className="text-center py-8 text-zinc-400 text-xs font-bold">
                 No active locations found matching "{searchTerm}"
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-3">
                 {filteredCities.map((city) => {
                   const isActive = city._id === selectedCity?._id;
+                  const cityImg = city.image || "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=600";
                   return (
                     <button
                       key={city._id}
                       onClick={() => changeCity(city)}
-                      className={`flex flex-col items-center justify-center p-4 rounded-xl border text-center transition-all duration-200 group ${
-                        isActive
-                          ? "bg-zinc-950 text-white border-zinc-950 shadow-md scale-[1.03]"
-                          : "bg-white hover:bg-zinc-50 border-zinc-150 hover:border-zinc-300 shadow-sm"
-                      }`}
+                      className={`relative overflow-hidden w-full h-32 rounded-2xl border text-center transition-all duration-300 group ${isActive
+                        ? "border-zinc-950 ring-2 ring-zinc-950 scale-[1.02]"
+                        : "border-zinc-200 hover:border-zinc-400 hover:scale-[1.02]"
+                        }`}
                       style={{ cursor: "pointer" }}
                     >
-                      <span className="text-2xl mb-1.5 group-hover:scale-110 transition-transform duration-200">
-                        {city.icon || "🏙️"}
-                      </span>
-                      <span className={`text-xs font-bold tracking-tight ${isActive ? "text-white" : "text-zinc-800"}`}>
-                        {city.name}
-                      </span>
+                      {/* Image background with zoom effect on hover */}
+                      <img
+                        src={cityImg}
+                        alt={city.name}
+                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                      {/* Overlay for readability */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/10 transition-opacity duration-300 group-hover:opacity-90" />
+
+                      {/* Text */}
+                      <div className="absolute inset-x-0 bottom-0 p-3 z-10 flex flex-col items-center">
+                        <span className="text-white text-xs font-black tracking-wider uppercase drop-shadow-md">
+                          {city.name}
+                        </span>
+                      </div>
+
+                      {/* Active Indicator Badge */}
+                      {isActive && (
+                        <div className="absolute top-2 right-2 bg-zinc-950 text-white rounded-full p-1 shadow-md z-20 flex items-center justify-center">
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
+                          </svg>
+                        </div>
+                      )}
                     </button>
                   );
                 })}

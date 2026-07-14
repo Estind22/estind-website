@@ -17,6 +17,7 @@ export default function PropertyDetailsPage({ params: paramsPromise }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showFullDesc, setShowFullDesc] = useState(false);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
 
   // Enquiry modal trigger states
   const [enquiryOpen, setEnquiryOpen] = useState(false);
@@ -27,6 +28,7 @@ export default function PropertyDetailsPage({ params: paramsPromise }) {
       if (!slug) return;
       setLoading(true);
       setError(null);
+      setActiveImageIndex(0);
       try {
         const res = await apiClient.get(API_ROUTES.PROPERTY_BY_SLUG(slug));
         setProperty(res.data?.data || res.data || null);
@@ -96,15 +98,23 @@ export default function PropertyDetailsPage({ params: paramsPromise }) {
     );
   }
 
-  const hasImage = Array.isArray(property.images) && property.images.length > 0;
-  const mainImage = hasImage ? property.images[0] : "/hero_bg.png";
+  const imagesList = Array.isArray(property.images) && property.images.length > 0 ? property.images : ["/hero_bg.png"];
+  const mainImage = imagesList[activeImageIndex] || "/hero_bg.png";
+
+  const handlePrevImage = () => {
+    setActiveImageIndex((prev) => (prev === 0 ? imagesList.length - 1 : prev - 1));
+  };
+
+  const handleNextImage = () => {
+    setActiveImageIndex((prev) => (prev === imagesList.length - 1 ? 0 : prev + 1));
+  };
 
   return (
     <div className="bg-gray-50/40 min-h-screen pb-20">
       
       {/* Breadcrumbs Navigation */}
       <div className="bg-white border-b border-gray-100 py-3.5">
-        <div className="max-w-6xl mx-auto px-4 text-xs sm:text-sm text-gray-500">
+        <div className="max-w-7xl mx-auto px-4 text-xs sm:text-sm text-gray-500">
           <Link href="/" className="hover:text-black">Home</Link>
           <span className="mx-2">&gt;</span>
           <span className="hover:text-black capitalize">Property for {property.listingType} in {property.city?.name || "City"}</span>
@@ -113,7 +123,7 @@ export default function PropertyDetailsPage({ params: paramsPromise }) {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 mt-8">
+      <div className="max-w-7xl mx-auto px-4 mt-8">
         
         {/* Header segment */}
         <div className="mb-6">
@@ -134,13 +144,67 @@ export default function PropertyDetailsPage({ params: paramsPromise }) {
           {/* Left Main Details Column */}
           <div className="lg:col-span-2 space-y-6">
             
-            {/* Image Slider / Static Hero */}
-            <div className="bg-gray-200 rounded-xl overflow-hidden shadow-sm h-[300px] sm:h-[450px]">
-              <img
-                src={mainImage}
-                alt={property.title}
-                className="w-full h-full object-cover"
-              />
+            {/* Image Slider */}
+            <div className="space-y-4">
+              <div className="relative bg-gray-100 rounded-xl overflow-hidden shadow-sm aspect-video w-full">
+                <img
+                  src={mainImage}
+                  alt={property.title}
+                  className="w-full h-full object-cover"
+                />
+                
+                {imagesList.length > 1 && (
+                  <>
+                    <button
+                      onClick={handlePrevImage}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/85 text-white rounded-full p-2.5 transition duration-200 focus:outline-none backdrop-blur-sm z-10"
+                      aria-label="Previous image"
+                    >
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" />
+                      </svg>
+                    </button>
+                    <button
+                      onClick={handleNextImage}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/85 text-white rounded-full p-2.5 transition duration-200 focus:outline-none backdrop-blur-sm z-10"
+                      aria-label="Next image"
+                    >
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" />
+                      </svg>
+                    </button>
+
+                    {/* Image indicator badge */}
+                    <div className="absolute bottom-4 right-4 bg-black/70 text-white text-xs font-bold px-3 py-1.5 rounded-full backdrop-blur-sm z-10">
+                      {activeImageIndex + 1} / {imagesList.length}
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {/* Thumbnails */}
+              {imagesList.length > 1 && (
+                <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-zinc-300">
+                  {imagesList.map((img, idx) => {
+                    const isActive = idx === activeImageIndex;
+                    return (
+                      <button
+                        key={idx}
+                        onClick={() => setActiveImageIndex(idx)}
+                        className={`relative aspect-video w-20 sm:w-28 rounded-lg overflow-hidden border-2 flex-shrink-0 transition-all duration-200 ${
+                          isActive ? "border-black scale-[1.02] shadow-sm" : "border-gray-200 hover:border-gray-400"
+                        }`}
+                      >
+                        <img
+                          src={img}
+                          alt={`${property.title} - Thumbnail ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Description details */}

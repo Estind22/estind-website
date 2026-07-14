@@ -28,7 +28,7 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="bg-[#020617] text-zinc-400 border-t border-zinc-900 mt-auto">
+    <footer className="bg-[#020617] text-zinc-400 border-t border-zinc-900 mt-0">
       {/* Dynamic SEO Link Directory */}
       <div className="bg-[#030712] border-b border-zinc-900/60 py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -93,7 +93,7 @@ export default function Footer() {
       {/* Top section with columns */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-          
+
           {/* Col 1: Logo and tagline */}
           <div className="flex flex-col gap-4">
             <Link href="/" className="flex items-center">

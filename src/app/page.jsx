@@ -8,6 +8,7 @@ import ProjectsGroup from "@/components/groups/ProjectsGroup";
 import LocalitiesGroup from "@/components/groups/LocalitiesGroup";
 import SearchHero from "@/components/SearchHero";
 import DownloadApp from "@/components/DownloadApp";
+import LatestBlogs from "@/components/LatestBlogs";
 
 export default function Home() {
   const { selectedCity, allCities, loading: locationLoading, setShowModal, changeCity } = useLocation();
@@ -48,7 +49,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50/50 pb-20">
+    <div className="min-h-screen bg-gray-50/50">
       {/* Premium Dark Hero Section */}
       <div
         className="relative z-30 bg-cover bg-center bg-no-repeat min-h-[53vh] sm:min-h-[65vh] flex items-center py-12"
@@ -74,7 +75,7 @@ export default function Home() {
           )}
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight mt-5 max-w-4xl leading-tight">
-            Find Your Dream <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-amber-300">Sanctuary</span>
+            Find Your Dream <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-amber-300">Property</span>
           </h1>
           <p className="mt-3 text-sm sm:text-base text-gray-300 max-w-3xl leading-relaxed">
             Curated residential luxury properties, villa floor models, and modern plots.
@@ -171,10 +172,7 @@ export default function Home() {
                     {/* City info layout */}
                     <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
                       <div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-xl">{city.icon || "🏙️"}</span>
-                          <h3 className="font-extrabold text-lg tracking-tight">{city.name}</h3>
-                        </div>
+                        <h3 className="font-extrabold text-lg tracking-tight">{city.name}</h3>
                         {isActive && (
                           <span className="text-[10px] bg-white text-black px-2 py-0.5 rounded-full font-bold mt-1.5 inline-block uppercase tracking-wider">
                             Active Location
@@ -195,6 +193,9 @@ export default function Home() {
       <div className="mt-20">
         <DownloadApp />
       </div>
+
+      {/* Latest blogs section */}
+      <LatestBlogs />
     </div>
   );
 }
