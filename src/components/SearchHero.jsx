@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation";
 import { useLocation } from "@/components/LocationContext";
 import HomeIcon from "@mui/icons-material/Home";
 import KeyIcon from "@mui/icons-material/Key";
+import SellIcon from "@mui/icons-material/Sell";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import { Tabs, Tab, Box } from "@mui/material";
+import { useAuth } from "@/components/AuthContext";
 
 const BUDGET_OPTIONS_BUY = [
   { label: "5 Lakhs", value: 500000 },
@@ -41,6 +43,7 @@ const PROPERTY_TYPES = {
 export default function SearchHero({ onSearch }) {
   const router = useRouter();
   const { selectedCity, setShowModal } = useLocation();
+  const { customer, setShowLoginModal } = useAuth();
   const [searchTab, setSearchTab] = useState("Buy"); // Buy or Rent
   const [searchQuery, setSearchQuery] = useState("");
   const [isExpanded, setIsExpanded] = useState(false);
@@ -151,6 +154,19 @@ export default function SearchHero({ onSearch }) {
             }`}
         >
           <KeyIcon className="w-5 h-5" /> Rent
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            if (customer) {
+              router.push("/post-property");
+            } else {
+              setShowLoginModal(true);
+            }
+          }}
+          className="flex items-center gap-2 px-6 py-3 text-sm font-bold rounded-xl transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0.5 bg-white/10 text-white hover:bg-white/20 shadow-[0_4px_0_0_rgba(255,255,255,0.1)] border border-white/5 cursor-pointer"
+        >
+          <SellIcon className="w-5 h-5" /> Sale
         </button>
       </div>
 
