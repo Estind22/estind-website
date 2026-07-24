@@ -130,13 +130,12 @@ export default function SearchHero({ onSearch }) {
             setMinBudget("");
             setMaxBudget("");
           }}
-          className={`flex items-center gap-2 px-6 py-3 text-sm font-bold rounded-xl transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0.5 ${
-            searchTab === "Buy"
+          className={`flex items-center gap-2 px-6 py-3 text-sm font-bold rounded-xl transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0.5 ${searchTab === "Buy"
               ? "bg-white text-black shadow-[0_6px_0_0_#d4d4d8] border border-zinc-200"
               : "bg-white/10 text-white hover:bg-white/20 shadow-[0_4px_0_0_rgba(255,255,255,0.1)] border border-white/5"
-          }`}
+            }`}
         >
-          <HomeIcon className="w-5 h-5" /> Buy Properties
+          <HomeIcon className="w-5 h-5" /> Buy
         </button>
         <button
           type="button"
@@ -146,13 +145,12 @@ export default function SearchHero({ onSearch }) {
             setMinBudget("");
             setMaxBudget("");
           }}
-          className={`flex items-center gap-2 px-6 py-3 text-sm font-bold rounded-xl transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0.5 ${
-            searchTab === "Rent"
+          className={`flex items-center gap-2 px-6 py-3 text-sm font-bold rounded-xl transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0.5 ${searchTab === "Rent"
               ? "bg-white text-black shadow-[0_6px_0_0_#d4d4d8] border border-zinc-200"
               : "bg-white/10 text-white hover:bg-white/20 shadow-[0_4px_0_0_rgba(255,255,255,0.1)] border border-white/5"
-          }`}
+            }`}
         >
-          <KeyIcon className="w-5 h-5" /> Rent Properties
+          <KeyIcon className="w-5 h-5" /> Rent
         </button>
       </div>
 
@@ -233,11 +231,10 @@ export default function SearchHero({ onSearch }) {
                           setSectorType(sector);
                           setSelectedPropertyTypes([]);
                         }}
-                        className={`px-4 py-1.5 text-xs font-bold rounded-lg border transition ${
-                          sectorType === sector
+                        className={`px-4 py-1.5 text-xs font-bold rounded-lg border transition ${sectorType === sector
                             ? "bg-black text-white border-black"
                             : "bg-white text-zinc-600 border-zinc-200 hover:border-zinc-400"
-                        }`}
+                          }`}
                       >
                         {sector}
                       </button>
@@ -256,11 +253,10 @@ export default function SearchHero({ onSearch }) {
                           key={type}
                           type="button"
                           onClick={() => handlePropertyTypeToggle(type)}
-                          className={`px-3 py-1 text-xs rounded-full border transition font-medium ${
-                            isSel
+                          className={`px-3 py-1 text-xs rounded-full border transition font-medium ${isSel
                               ? "bg-zinc-100 text-zinc-900 border-zinc-900"
                               : "bg-white text-zinc-500 border-zinc-200 hover:border-zinc-300"
-                          }`}
+                            }`}
                         >
                           {type} {isSel && "✓"}
                         </button>
@@ -281,11 +277,10 @@ export default function SearchHero({ onSearch }) {
                             key={bhkVal}
                             type="button"
                             onClick={() => handleBhkToggle(bhkVal)}
-                            className={`w-12 h-9 flex items-center justify-center text-xs font-bold rounded-lg border transition ${
-                              isSel
+                            className={`w-12 h-9 flex items-center justify-center text-xs font-bold rounded-lg border transition ${isSel
                                 ? "bg-black text-white border-black"
                                 : "bg-white text-zinc-600 border-zinc-200 hover:border-zinc-400"
-                            }`}
+                              }`}
                           >
                             {bhkVal} {typeof bhkVal === "number" && "BHK"}
                           </button>
@@ -305,11 +300,10 @@ export default function SearchHero({ onSearch }) {
                           key={status}
                           type="button"
                           onClick={() => setFurnishingStatus(prev => prev === status ? "" : status)}
-                          className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition ${
-                            furnishingStatus === status
+                          className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition ${furnishingStatus === status
                               ? "bg-black text-white border-black"
                               : "bg-white text-zinc-600 border-zinc-200 hover:border-zinc-400"
-                          }`}
+                            }`}
                         >
                           {status}
                         </button>

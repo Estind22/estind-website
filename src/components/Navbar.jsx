@@ -178,6 +178,19 @@ export default function Navbar() {
 
           {/* Right Side: Post Property & Cart & Profile */}
           <div className="hidden lg:flex items-center gap-6">
+            <button
+              onClick={() => {
+                if (customer) {
+                  router.push("/post-property");
+                } else {
+                  setShowLoginModal(true);
+                }
+              }}
+              className="px-5 py-2.5 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-sm font-semibold text-white transition-all shadow-md shadow-green-900/20 cursor-pointer"
+            >
+              Post Property
+            </button>
+
             <Link
               href="/contact"
               className="px-5 py-2.5 rounded-full bg-zinc-800/60 hover:bg-zinc-800 text-sm font-semibold border border-zinc-800 text-zinc-100 hover:text-white transition-all shadow-md shadow-black/10"
@@ -358,6 +371,20 @@ export default function Navbar() {
             <MobileDivider />
 
             <div className="pt-2 flex flex-col gap-3">
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  if (customer) {
+                    router.push("/post-property");
+                  } else {
+                    setShowLoginModal(true);
+                  }
+                }}
+                className="w-full text-center px-4 py-3 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-sm font-semibold text-white focus:outline-none cursor-pointer"
+              >
+                Post Property
+              </button>
+
               <Link
                 href="/contact"
                 onClick={() => setMobileMenuOpen(false)}
