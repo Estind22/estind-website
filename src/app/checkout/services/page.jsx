@@ -179,7 +179,22 @@ export default function ServicesCheckoutPage() {
     }
   };
 
-  // 6. Confirm Booking & Create Order
+  // Helper to dynamically load Razorpay checkout script
+  const loadRazorpayScript = () => {
+    return new Promise((resolve) => {
+      if (window.Razorpay) {
+        resolve(true);
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  };
+
+  // 6. Confirm Booking & Create Order with Razorpay Payment
   const handlePlaceOrder = async () => {
     if (!selectedAddressId) {
       alert("Please select a service address to proceed.");
@@ -188,6 +203,13 @@ export default function ServicesCheckoutPage() {
 
     setPlacingOrder(true);
     try {
+      const isLoaded = await loadRazorpayScript();
+      if (!isLoaded) {
+        alert("Failed to load payment gateway script. Please check your internet connection.");
+        setPlacingOrder(false);
+        return;
+      }
+
       const orderPayload = {
         items: servicesInCart.map((i) => ({
           serviceId: i.serviceId,
@@ -199,20 +221,64 @@ export default function ServicesCheckoutPage() {
 
       const res = await apiClient.post(API_ROUTES.SERVICE_ORDERS, orderPayload);
       if (res.data?.success && res.data?.data) {
-        setCreatedOrder(res.data.data);
-        clearCart();
-        setOrderSuccessOpen(true);
+        const { order, razorpayOrder } = res.data.data;
+
+        const options = {
+          key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_TLHNwYt7i5Fub0",
+          amount: razorpayOrder.amount,
+          currency: razorpayOrder.currency,
+          name: "Estind",
+          description: "Service Order Booking",
+          order_id: razorpayOrder.id,
+          handler: async function (response) {
+            setPlacingOrder(true);
+            try {
+              // Verify payment on the backend
+              const verifyRes = await apiClient.post(`${API_ROUTES.SERVICE_ORDERS}/verify`, {
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                orderId: order._id,
+              });
+              if (verifyRes.data?.success) {
+                setCreatedOrder(verifyRes.data.data);
+                clearCart();
+                setOrderSuccessOpen(true);
+              } else {
+                alert("Payment verification failed. Please try again.");
+              }
+            } catch (err) {
+              alert(err.response?.data?.message || "Payment verification failed. Please contact support.");
+            } finally {
+              setPlacingOrder(false);
+            }
+          },
+          prefill: {
+            name: customer.name,
+            contact: customer.phone,
+          },
+          theme: {
+            color: "#000000",
+          },
+          modal: {
+            ondismiss: function () {
+              setPlacingOrder(false);
+            }
+          }
+        };
+
+        const rzp = new window.Razorpay(options);
+        rzp.open();
       }
     } catch (err) {
       alert(err.response?.data?.message || "Failed to place order. Please try again.");
-    } finally {
       setPlacingOrder(false);
     }
   };
 
   const handleCloseSuccess = () => {
     setOrderSuccessOpen(false);
-    router.push("/services");
+    router.push("/profile");
   };
 
   if (!customer) {
@@ -255,7 +321,7 @@ export default function ServicesCheckoutPage() {
               <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
                 👤 Contact Information
               </h2>
-              <Divider />
+              <div className="h-[1px] bg-zinc-200 w-full" />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                 <div>
                   <span className="text-gray-400 block text-xs uppercase font-bold">Full Name</span>
@@ -363,53 +429,38 @@ export default function ServicesCheckoutPage() {
               <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
                 <ShoppingBagIcon /> Order Summary
               </h2>
-              <Divider />
+              <div className="h-[1px] bg-zinc-200 w-full" />
 
               {/* Items List */}
-              <Stack spacing={2} sx={{ maxHeight: 280, overflowY: "auto", pr: 0.5 }}>
+              <div className="space-y-3 max-h-[280px] overflow-y-auto pr-1">
                 {servicesInCart.map((item) => (
-                  <Stack key={item.serviceId} direction="row" spacing={2} alignItems="center">
+                  <div key={item.serviceId} className="flex gap-3 items-center">
                     {item.image && (
-                      <Box
-                        component="img"
+                      <img
                         src={item.image}
                         alt={item.name}
-                        sx={{ width: 48, height: 48, borderRadius: 2, objectFit: "cover", border: 1, borderColor: "grey.200" }}
+                        className="w-12 h-12 rounded object-cover border border-zinc-200"
                       />
                     )}
-                    <Box sx={{ flex: 1 }}>
-                      <Typography variant="body2" fontWeight="700" className="line-clamp-2">
+                    <div className="flex-1">
+                      <h4 className="text-sm font-bold text-gray-900 line-clamp-2">
                         {item.name}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        Qty: {item.quantity}
-                      </Typography>
-                    </Box>
-                    <Typography variant="body2" fontWeight="800">
-                      ₹{item.price * item.quantity}
-                    </Typography>
-                  </Stack>
+                      </h4>
+                    </div>
+                    <span className="text-sm font-extrabold text-zinc-950">
+                      ₹{item.price}
+                    </span>
+                  </div>
                 ))}
-              </Stack>
+              </div>
 
-              <Divider />
+              <div className="h-[1px] bg-zinc-200 w-full" />
 
               {/* Totals */}
-              <Stack spacing={1.5} text="sm">
-                <Stack direction="row" justifyContent="space-between">
-                  <Typography variant="body2" color="text.secondary">Subtotal</Typography>
-                  <Typography variant="body2" fontWeight="600">₹{subtotal}</Typography>
-                </Stack>
-                <Stack direction="row" justifyContent="space-between">
-                  <Typography variant="body2" color="text.secondary">Tax</Typography>
-                  <Typography variant="body2" fontWeight="600">₹0</Typography>
-                </Stack>
-                <Divider />
-                <Stack direction="row" justifyContent="space-between">
-                  <Typography variant="body1" fontWeight="800">Grand Total</Typography>
-                  <Typography variant="body1" fontWeight="950">₹{total}</Typography>
-                </Stack>
-              </Stack>
+              <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-150 flex justify-between items-center w-full">
+                <span className="text-sm font-semibold text-zinc-600">Subtotal</span>
+                <span className="text-lg font-extrabold text-zinc-900">₹{subtotal}</span>
+              </div>
 
               <Button
                 variant="contained"
@@ -417,12 +468,14 @@ export default function ServicesCheckoutPage() {
                 disabled={placingOrder || !selectedAddressId}
                 onClick={handlePlaceOrder}
                 sx={{
-                  py: 1.5,
+                  py: 1.75,
                   borderRadius: 4,
                   bgcolor: "black",
-                  fontWeight: 700,
+                  fontWeight: 800,
                   textTransform: "none",
-                  "&:hover": { bgcolor: "grey.900" },
+                  boxShadow: "none",
+                  fontSize: "0.95rem",
+                  "&:hover": { bgcolor: "grey.900", boxShadow: "none" },
                 }}
               >
                 {placingOrder ? "Placing Order..." : "Confirm & Place Order"}

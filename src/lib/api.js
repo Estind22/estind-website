@@ -56,6 +56,13 @@ export const API_ROUTES = {
   // Service Orders
   SERVICE_ORDERS: "/orders/services",
   MY_SERVICE_ORDERS: "/orders/services/my-bookings",
+
+  // Property Bookings
+  PROPERTY_BOOKINGS: "/orders/properties",
+  MY_PROPERTY_BOOKINGS: "/orders/properties/my-bookings",
+
+  // Customer Properties
+  MY_PROPERTIES: "/properties/my-properties",
 };
 
 export default apiClient;

@@ -52,6 +52,22 @@ export default function PostPropertyPage() {
   const [cities, setCities] = useState([]);
   const [localities, setLocalities] = useState([]);
   const [loadingLocalities, setLoadingLocalities] = useState(false);
+  const [postingCharge, setPostingCharge] = useState(0);
+
+  // Fetch Posting Charge
+  useEffect(() => {
+    const fetchPostingCharge = async () => {
+      try {
+        const res = await apiClient.get("/settings/property_posting_charge");
+        if (res.data?.data) {
+          setPostingCharge(res.data.data.value || 0);
+        }
+      } catch (err) {
+        console.error("Error fetching posting charge:", err);
+      }
+    };
+    fetchPostingCharge();
+  }, []);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -199,29 +215,97 @@ export default function PostPropertyPage() {
     setStep((prev) => prev - 1);
   };
 
+  const loadRazorpayScript = () => {
+    return new Promise((resolve) => {
+      if (window.Razorpay) {
+        resolve(true);
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (step < 4) {
+      handleNext();
+      return;
+    }
+
+    if (!formData.images || formData.images.length === 0) {
+      setError("Please upload at least 1 image of the property.");
+      setSubmitting(false);
+      return;
+    }
+
     setSubmitting(true);
     setError("");
 
-    try {
-      const payload = {
-        ...formData,
-        price: Number(formData.price),
-        tokenAmount: formData.tokenAmount ? Number(formData.tokenAmount) : 0,
-        areaValue: Number(formData.areaValue),
-        bhk: formData.bhk ? Number(formData.bhk) : null,
-        bathrooms: formData.bathrooms ? Number(formData.bathrooms) : null,
-        floor: formData.floor ? Number(formData.floor) : null,
-        parking: formData.parking ? Number(formData.parking) : 0
-      };
+    const payload = {
+      ...formData,
+      price: Number(formData.price),
+      tokenAmount: formData.tokenAmount ? Number(formData.tokenAmount) : 0,
+      areaValue: Number(formData.areaValue),
+      bhk: formData.bhk ? Number(formData.bhk) : null,
+      bathrooms: formData.bathrooms ? Number(formData.bathrooms) : null,
+      floor: formData.floor ? Number(formData.floor) : null,
+      parking: formData.parking ? Number(formData.parking) : 0
+    };
 
-      await apiClient.post("/properties/public-register", payload);
-      setSuccess(true);
+    try {
+      if (postingCharge > 0) {
+        const isLoaded = await loadRazorpayScript();
+        if (!isLoaded) {
+          alert("Failed to load payment gateway. Please check your internet connection.");
+          setSubmitting(false);
+          return;
+        }
+
+        const options = {
+          key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_TLHNwYt7i5Fub0",
+          amount: Math.round(postingCharge * 100),
+          currency: "INR",
+          name: "Estind",
+          description: "Property Listing Registration Charge",
+          handler: async function (response) {
+            setSubmitting(true);
+            try {
+              payload.razorpay_payment_id = response.razorpay_payment_id;
+              await apiClient.post("/properties/public-register", payload);
+              setSuccess(true);
+            } catch (err) {
+              alert(err.response?.data?.message || "Payment verification or registration failed. Please contact support.");
+            } finally {
+              setSubmitting(false);
+            }
+          },
+          prefill: {
+            name: customer?.name || "",
+            contact: customer?.phone || "",
+          },
+          theme: {
+            color: "#000000",
+          },
+          modal: {
+            ondismiss: function () {
+              setSubmitting(false);
+            }
+          }
+        };
+
+        const rzp = new window.Razorpay(options);
+        rzp.open();
+      } else {
+        await apiClient.post("/properties/public-register", payload);
+        setSuccess(true);
+      }
     } catch (err) {
       console.error("Submission failed:", err);
       setError(err.response?.data?.message || "Failed to submit property. Please verify your details.");
-    } finally {
       setSubmitting(false);
     }
   };
@@ -261,7 +345,14 @@ export default function PostPropertyPage() {
       <div className="max-w-3xl mx-auto">
         {/* Back navigation */}
         <button
-          onClick={() => router.back()}
+          type="button"
+          onClick={() => {
+            if (step > 1) {
+              handlePrev();
+            } else {
+              router.back();
+            }
+          }}
           className="flex items-center gap-2 text-zinc-400 hover:text-white transition mb-6 text-sm font-semibold cursor-pointer"
         >
           <ArrowBackIcon className="w-4 h-4" />
@@ -646,38 +737,40 @@ export default function PostPropertyPage() {
                   <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">
                     Upload Property Images (Max 5)
                   </label>
-                  <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-zinc-800 border-dashed rounded-2xl bg-zinc-900/20">
-                    <div className="space-y-1 text-center">
-                      <svg
-                        className="mx-auto h-12 w-12 text-zinc-500"
-                        stroke="currentColor"
-                        fill="none"
-                        viewBox="0 0 48 48"
-                      >
-                        <path
-                          d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                      <div className="flex text-sm text-zinc-400">
-                        <label className="relative cursor-pointer bg-transparent rounded-md font-semibold text-emerald-550 hover:text-emerald-400 focus-within:outline-none">
-                          <span>Upload files</span>
-                          <input
-                            type="file"
-                            multiple
-                            accept="image/*"
-                            onChange={handleImageUpload}
-                            className="sr-only"
-                            disabled={formData.images.length >= 5}
+                  <input
+                    id="property-image-input"
+                    type="file"
+                    multiple
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className="hidden"
+                    disabled={formData.images.length >= 5}
+                  />
+                  <label htmlFor="property-image-input" className="block mt-1">
+                    <div className="flex justify-center px-6 pt-5 pb-6 border-2 border-zinc-800 border-dashed rounded-2xl bg-zinc-900/20 hover:border-zinc-700 transition cursor-pointer">
+                      <div className="space-y-1 text-center">
+                        <svg
+                          className="mx-auto h-12 w-12 text-zinc-500"
+                          stroke="currentColor"
+                          fill="none"
+                          viewBox="0 0 48 48"
+                        >
+                          <path
+                            d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
                           />
-                        </label>
-                        <p className="pl-1">or drag and drop</p>
+                        </svg>
+                        <div className="flex text-sm text-zinc-400 justify-center">
+                          <span className="font-semibold text-emerald-555 hover:text-emerald-400">
+                            Click to select images
+                          </span>
+                        </div>
+                        <p className="text-xs text-zinc-500">PNG, JPG, WEBP up to 5MB (Max 5 images)</p>
                       </div>
-                      <p className="text-xs text-zinc-500">PNG, JPG, WEBP up to 5MB</p>
                     </div>
-                  </div>
+                  </label>
                 </div>
 
                 {formData.images.length > 0 && (
@@ -716,6 +809,21 @@ export default function PostPropertyPage() {
                     Note: Your property listing will display these contact credentials to the admin.
                   </p>
                 </div>
+
+                {postingCharge > 0 && (
+                  <div className="bg-zinc-950 border border-amber-900/50 rounded-2xl p-5 mt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                      <h3 className="text-sm font-bold text-amber-500">Property Listing Fee</h3>
+                      <p className="text-xs text-zinc-400 mt-1">
+                        A one-time charge is applicable to register and submit your property listing.
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-zinc-500 text-xs block font-semibold uppercase tracking-wider mb-0.5">Listing Fee</span>
+                      <span className="text-lg font-black text-white">₹{postingCharge.toLocaleString("en-IN")}</span>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
@@ -735,6 +843,7 @@ export default function PostPropertyPage() {
 
               {step < 4 ? (
                 <button
+                  key="btn-next"
                   type="button"
                   onClick={handleNext}
                   className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-sm font-bold text-white transition duration-150 cursor-pointer"
@@ -743,11 +852,12 @@ export default function PostPropertyPage() {
                 </button>
               ) : (
                 <button
+                  key="btn-submit"
                   type="submit"
                   disabled={submitting}
                   className="px-8 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-sm font-bold text-white transition duration-150 cursor-pointer disabled:opacity-50"
                 >
-                  {submitting ? "Submitting..." : "Submit Property"}
+                  {submitting ? "Submitting..." : postingCharge > 0 ? `Pay & Submit Property` : "Submit Property"}
                 </button>
               )}
             </div>

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, use } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import apiClient, { API_ROUTES } from "@/lib/api";
 import { Button } from "@mui/material";
 import { useAuth } from "@/components/AuthContext";
@@ -22,6 +23,94 @@ export default function PropertyDetailsPage({ params: paramsPromise }) {
   // Enquiry modal trigger states
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [enquiryType, setEnquiryType] = useState("Enquiry");
+
+  const router = useRouter();
+  const [bookingInProgress, setBookingInProgress] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const loadRazorpayScript = () => {
+    return new Promise((resolve) => {
+      if (window.Razorpay) {
+        resolve(true);
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  };
+
+  const handlePreBookClick = () => {
+    if (!customer) {
+      setShowLoginModal(true);
+      return;
+    }
+    setConfirmOpen(true);
+  };
+
+  const triggerRazorpayPayment = async () => {
+    setBookingInProgress(true);
+    try {
+      const isLoaded = await loadRazorpayScript();
+      if (!isLoaded) {
+        alert("Failed to load payment gateway. Please check your internet connection.");
+        setBookingInProgress(false);
+        return;
+      }
+
+      const amount = property.tokenAmount || 10000;
+
+      // 1. Open Razorpay modal directly
+      const options = {
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_TLHNwYt7i5Fub0",
+        amount: Math.round(amount * 100),
+        currency: "INR",
+        name: "Estind",
+        description: `Pre-booking for ${property.title}`,
+        handler: async function (response) {
+          setBookingInProgress(true);
+          try {
+            // 2. Create and verify booking only AFTER successful payment
+            const verifyRes = await apiClient.post(`${API_ROUTES.PROPERTY_BOOKINGS}/book-after-payment`, {
+              razorpay_payment_id: response.razorpay_payment_id,
+              propertyId: property._id,
+            });
+
+            if (verifyRes.data?.success) {
+              alert("Booking successful! This property has been reserved.");
+              router.push("/profile");
+            } else {
+              alert("Booking verification failed.");
+            }
+          } catch (err) {
+            alert(err.response?.data?.message || "Payment verification failed. Please contact support.");
+          } finally {
+            setBookingInProgress(false);
+          }
+        },
+        prefill: {
+          name: customer.name,
+          contact: customer.phone,
+        },
+        theme: {
+          color: "#000000",
+        },
+        modal: {
+          ondismiss: function () {
+            setBookingInProgress(false);
+          }
+        }
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.open();
+    } catch (err) {
+      alert("Failed to initiate payment. Please try again.");
+      setBookingInProgress(false);
+    }
+  };
 
   useEffect(() => {
     const fetchPropertyDetails = async () => {
@@ -325,6 +414,23 @@ export default function PropertyDetailsPage({ params: paramsPromise }) {
 
               {/* Action Buttons */}
               <div className="pt-2 flex flex-col gap-2.5">
+                {(!property.bookingStatus || property.bookingStatus === "Available") && (
+                  <button
+                    disabled={bookingInProgress}
+                    onClick={handlePreBookClick}
+                    className="w-full py-3 bg-black hover:bg-zinc-800 text-white text-sm font-bold rounded-lg transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                  >
+                    {bookingInProgress ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        Initiating Booking...
+                      </>
+                    ) : (
+                      `Pre book this property`
+                    )}
+                  </button>
+                )}
+                
                 <button
                   onClick={() => handleActionClick("Enquiry")}
                   className="w-full py-3 border border-gray-300 text-black text-sm font-bold rounded-lg hover:bg-gray-50 transition cursor-pointer"
@@ -355,6 +461,51 @@ export default function PropertyDetailsPage({ params: paramsPromise }) {
         enquiryType={enquiryType}
         onSuccess={handleEnquirySuccess}
       />
+
+      {/* Pre-book Confirmation Dialog */}
+      {confirmOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5 border border-zinc-150 animate-in fade-in zoom-in duration-200">
+            <div>
+              <h3 className="text-xl font-bold text-zinc-900">Confirm Pre-booking</h3>
+              <p className="text-sm text-zinc-500 mt-1">
+                You are reserving <strong>{property.title}</strong>.
+              </p>
+            </div>
+
+            <div className="bg-zinc-50 p-4 rounded-xl border border-zinc-100 text-sm space-y-2">
+              <div className="flex justify-between">
+                <span className="text-zinc-500">Property Price</span>
+                <span className="font-semibold text-zinc-800">{formatPrice(property.price)}</span>
+              </div>
+              <div className="flex justify-between pt-2 border-t border-zinc-100">
+                <span className="font-bold text-zinc-800">Token Amount to Pay</span>
+                <span className="font-extrabold text-zinc-950 text-base">
+                  ₹{(property.tokenAmount || 10000).toLocaleString("en-IN")}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex gap-3 pt-2">
+              <button
+                onClick={() => setConfirmOpen(false)}
+                className="flex-1 py-2.5 border border-zinc-300 rounded-lg text-sm font-bold text-zinc-700 hover:bg-zinc-50 transition cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  setConfirmOpen(false);
+                  triggerRazorpayPayment();
+                }}
+                className="flex-1 py-2.5 bg-black hover:bg-zinc-900 text-white rounded-lg text-sm font-bold transition cursor-pointer"
+              >
+                Confirm & Pay
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );

@@ -38,18 +38,25 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import ForumIcon from "@mui/icons-material/Forum";
+import HomeWorkIcon from "@mui/icons-material/HomeWork";
+import ServiceOrderCard from "./components/ServiceOrderCard";
+import Link from "next/link";
 
 export default function CustomerProfilePage() {
   const router = useRouter();
   const { customer, setCustomer, showLoginModal, setShowLoginModal } = useAuth();
   const { selectedCity } = useLocation();
-  
+
   // Profile tab selection state
   const [activeTab, setActiveTab] = useState(0); // 0: My Orders, 1: My Addresses, 2: My Enquiries
-  
+
   // Enquiries states
   const [enquiries, setEnquiries] = useState([]);
   const [enquiriesLoading, setEnquiriesLoading] = useState(false);
+
+  // Listings states
+  const [myProperties, setMyProperties] = useState([]);
+  const [myPropertiesLoading, setMyPropertiesLoading] = useState(false);
 
   // Orders Sub-sidebar category state
   const [orderCategory, setOrderCategory] = useState("services"); // "services" | "properties" | "rent"
@@ -57,6 +64,8 @@ export default function CustomerProfilePage() {
   // Data states
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
+  const [propertyBookings, setPropertyBookings] = useState([]);
+  const [propertyBookingsLoading, setPropertyBookingsLoading] = useState(false);
   const [addresses, setAddresses] = useState([]);
   const [addressesLoading, setAddressesLoading] = useState(false);
 
@@ -71,14 +80,14 @@ export default function CustomerProfilePage() {
   const [addressDialogOpen, setAddressDialogOpen] = useState(false);
   const [editingAddress, setEditingAddress] = useState(null);
   const [citiesList, setCitiesList] = useState([]);
-  
+
   const [addressLine, setAddressLine] = useState("");
   const [landmark, setLandmark] = useState("");
   const [cityVal, setCityVal] = useState("");
   const [stateVal, setStateVal] = useState("");
   const [pincodeVal, setPincodeVal] = useState("");
   const [addressType, setAddressType] = useState("Home");
-  
+
   const [addressError, setAddressError] = useState("");
   const [savingAddress, setSavingAddress] = useState(false);
 
@@ -92,6 +101,19 @@ export default function CustomerProfilePage() {
       console.error("Failed to load customer service orders", err);
     } finally {
       setOrdersLoading(false);
+    }
+  };
+
+  // Fetch Property bookings
+  const fetchPropertyBookings = async () => {
+    setPropertyBookingsLoading(true);
+    try {
+      const res = await apiClient.get(API_ROUTES.MY_PROPERTY_BOOKINGS);
+      setPropertyBookings(res.data?.data || []);
+    } catch (err) {
+      console.error("Failed to load customer property bookings", err);
+    } finally {
+      setPropertyBookingsLoading(false);
     }
   };
 
@@ -122,6 +144,7 @@ export default function CustomerProfilePage() {
   useEffect(() => {
     if (customer) {
       fetchServiceOrders();
+      fetchPropertyBookings();
       fetchCities();
     } else {
       setShowLoginModal(true);
@@ -141,6 +164,19 @@ export default function CustomerProfilePage() {
     }
   };
 
+  // Fetch Customer properties
+  const fetchMyProperties = async () => {
+    setMyPropertiesLoading(true);
+    try {
+      const res = await apiClient.get(API_ROUTES.MY_PROPERTIES);
+      setMyProperties(res.data?.data || []);
+    } catch (err) {
+      console.error("Failed to load customer properties", err);
+    } finally {
+      setMyPropertiesLoading(false);
+    }
+  };
+
   // 2. Fetch data based on tab changes (lazy loading)
   const handleTabChange = (event, newValue) => {
     setActiveTab(newValue);
@@ -150,6 +186,8 @@ export default function CustomerProfilePage() {
       fetchAddresses();
     } else if (newValue === 2) {
       fetchEnquiries();
+    } else if (newValue === 3) {
+      fetchMyProperties();
     }
   };
 
@@ -285,7 +323,7 @@ export default function CustomerProfilePage() {
 
   return (
     <div className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex-1 w-full space-y-8">
-      
+
       {/* 1. UPPER PART: User Details Display Card */}
       <Paper elevation={0} sx={{ p: 4, borderRadius: 4, border: 1, borderColor: "grey.200", bgcolor: "white" }}>
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
@@ -294,7 +332,7 @@ export default function CustomerProfilePage() {
             <div className="w-16 h-16 rounded-full bg-zinc-900 text-white flex items-center justify-center font-extrabold text-2xl border-4 border-zinc-100 shadow-md">
               {customer.name?.[0]?.toUpperCase()}
             </div>
-            
+
             <div className="space-y-1">
               <Typography variant="h5" fontWeight="900" tracking="tight" className="text-gray-900">
                 {customer.name}
@@ -350,88 +388,166 @@ export default function CustomerProfilePage() {
           <Tab icon={<LocalMallIcon sx={{ fontSize: 18 }} />} iconPosition="start" label="My Orders" />
           <Tab icon={<HomeIcon sx={{ fontSize: 18 }} />} iconPosition="start" label="My Addresses" />
           <Tab icon={<ForumIcon sx={{ fontSize: 18 }} />} iconPosition="start" label="My Enquiries" />
+          <Tab icon={<HomeWorkIcon sx={{ fontSize: 18 }} />} iconPosition="start" label="My Listings" />
         </Tabs>
       </Box>
 
       {/* TAB CONTENT PANELS */}
       <div className="pt-2">
-        {/* Tab 1: Orders (Service Orders only) */}
+        {/* Tab 1: Orders (Service Orders and Property Bookings) */}
         {activeTab === 0 && (
           <div className="space-y-6">
-            <div className="flex justify-between items-center">
-              <div>
-                <h3 className="text-lg font-bold text-gray-900">Service Orders</h3>
-                <p className="text-zinc-500 text-xs mt-0.5">Track your active and historical service bookings.</p>
-              </div>
+
+            {/* Sub-navigation Pills */}
+            <div className="flex gap-2.5 pb-2 border-b border-zinc-100">
+              <button
+                onClick={() => setOrderCategory("services")}
+                className={`px-4 py-1.5 rounded-full text-xs font-bold transition ${orderCategory === "services"
+                  ? "bg-black text-white"
+                  : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                  }`}
+              >
+                Services ({orders.length})
+              </button>
+              <button
+                onClick={() => setOrderCategory("properties")}
+                className={`px-4 py-1.5 rounded-full text-xs font-bold transition ${orderCategory === "properties"
+                  ? "bg-black text-white"
+                  : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                  }`}
+              >
+                Properties ({propertyBookings.length})
+              </button>
             </div>
 
-            <Divider />
-
-            {ordersLoading ? (
-              <div className="text-center py-16 text-zinc-500 font-semibold text-sm">
-                Loading orders...
-              </div>
-            ) : orders.length === 0 ? (
-              <div className="bg-white rounded-md border border-zinc-200 text-center py-16 px-4">
-                <Typography variant="h6" fontWeight="bold">No service orders placed yet</Typography>
-                <p className="text-zinc-500 text-sm mt-1">Browse our options to hire local care professionals.</p>
-              </div>
+            {orderCategory === "services" ? (
+              <>
+                {ordersLoading ? (
+                  <div className="text-center py-16 text-zinc-500 font-semibold text-sm">
+                    Loading orders...
+                  </div>
+                ) : orders.length === 0 ? (
+                  <div className="bg-white rounded-md border border-zinc-200 text-center py-16 px-4">
+                    <Typography variant="h6" fontWeight="bold">No service orders placed yet</Typography>
+                    <p className="text-zinc-500 text-sm mt-1">Browse our options to hire local care professionals.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-6">
+                    {orders.map((order) => (
+                      <ServiceOrderCard key={order._id} order={order} />
+                    ))}
+                  </div>
+                )}
+              </>
             ) : (
-              <div className="space-y-6">
-                {orders.map((order) => (
-                  <Paper
-                    key={order._id}
-                    elevation={0}
-                    sx={{ p: 3, borderRadius: 3, border: 1, borderColor: "grey.200", bgcolor: "white" }}
-                  >
-                    {/* Order Card Header */}
-                    <div className="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-zinc-100">
-                      <div>
-                        <span className="text-[10px] text-zinc-400 font-bold block">ORDER NUMBER</span>
-                        <span className="font-mono text-sm font-black text-zinc-800">{order.orderId}</span>
-                      </div>
-                      <div className="text-right">
-                        <span className="text-[10px] text-zinc-400 font-bold block">BOOKED ON</span>
-                        <span className="text-xs font-bold text-zinc-700">
-                          {new Date(order.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
-                        </span>
-                      </div>
-                    </div>
+              <>
+                {propertyBookingsLoading ? (
+                  <div className="text-center py-16 text-zinc-500 font-semibold text-sm">
+                    Loading bookings...
+                  </div>
+                ) : propertyBookings.length === 0 ? (
+                  <div className="bg-white rounded-md border border-zinc-200 text-center py-16 px-4">
+                    <Typography variant="h6" fontWeight="bold">No property bookings yet</Typography>
+                    <p className="text-zinc-500 text-sm mt-1">Book properties by paying token amounts to reserve them.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-6">
+                    {propertyBookings.map((booking) => (
+                      <Paper
+                        key={booking._id}
+                        elevation={0}
+                        sx={{ p: 3, borderRadius: 3, border: 1, borderColor: "grey.200", bgcolor: "white" }}
+                      >
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-                    {/* Nested Items List */}
-                    <div className="py-4 space-y-4">
-                      {order.items?.map((item) => (
-                        <div key={item._id} className="flex justify-between items-start gap-4">
-                          <div className="space-y-0.5">
-                            <Typography variant="body2" fontWeight="700" color="text.primary">
-                              {item.service?.name || "Service Package"}
-                            </Typography>
-                            <Typography variant="caption" color="text.secondary" display="block">
-                              Price Snapshot: ₹{item.priceAtBooking}
-                            </Typography>
+                          {/* Left: Booking Details */}
+                          <div className="space-y-4 md:border-r md:border-zinc-100 md:pr-6 flex flex-col justify-between">
+                            <div className="space-y-3">
+                              <div>
+                                <span className="text-[10px] text-zinc-400 font-bold block">BOOKING ID</span>
+                                <span className="font-mono text-sm font-black text-zinc-800">{booking.bookingId}</span>
+                              </div>
+
+                              <div>
+                                <span className="text-[10px] text-zinc-400 font-bold block">BOOKED ON</span>
+                                <span className="text-xs font-semibold text-zinc-700">
+                                  {new Date(booking.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })} at {new Date(booking.createdAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
+                                </span>
+                              </div>
+
+                              <div className="h-[1px] bg-zinc-100 w-full" />
+
+                              <div className="space-y-1.5">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs text-zinc-400 font-bold">Payment Status:</span>
+                                  <span className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full border ${booking.paymentStatus === "Paid"
+                                    ? "bg-green-50 text-green-700 border-green-200"
+                                    : booking.paymentStatus === "Failed"
+                                      ? "bg-red-50 text-red-700 border-red-200"
+                                      : "bg-amber-50 text-amber-700 border-amber-200"
+                                    }`}>
+                                    {booking.paymentStatus}
+                                  </span>
+                                </div>
+                                {booking.paymentDetails?.razorpayPaymentId && (
+                                  <div className="text-[11px] text-zinc-500">
+                                    Payment ID: <span className="font-mono font-semibold text-zinc-700">{booking.paymentDetails.razorpayPaymentId}</span>
+                                  </div>
+                                )}
+                                {booking.paymentDetails?.paidAt && (
+                                  <div className="text-[11px] text-zinc-500">
+                                    Paid On: <span className="font-semibold text-zinc-700">{new Date(booking.paymentDetails.paidAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })} at {new Date(booking.paymentDetails.paidAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="pt-3 border-t border-zinc-100 flex justify-between items-center w-full">
+                              <span className="text-sm font-bold text-zinc-800">Token Amount Paid</span>
+                              <span className="text-lg font-black text-zinc-950">₹{booking.amount?.toLocaleString("en-IN")}</span>
+                            </div>
                           </div>
-                          <span className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full border ${getStatusBgColor(item.orderStatus)}`}>
-                            {item.orderStatus}
-                          </span>
+
+                          {/* Right: Property Details */}
+                          <div className="flex flex-col justify-between">
+                            <div className="space-y-3">
+                              <span className="text-[10px] text-zinc-400 font-bold block">PROPERTY RESERVED</span>
+                              {booking.property ? (
+                                <div className="flex gap-4 p-3 bg-zinc-50 rounded-xl border border-zinc-150">
+                                  {booking.property.images && booking.property.images.length > 0 && (
+                                    <img
+                                      src={booking.property.images[0]}
+                                      alt={booking.property.title}
+                                      className="w-20 h-20 object-cover rounded-lg border border-zinc-200 shrink-0"
+                                    />
+                                  )}
+                                  <div className="space-y-1 min-w-0">
+                                    <Link
+                                      href={`/properties/${booking.property.slug}`}
+                                      className="font-bold text-sm text-zinc-900 hover:text-black line-clamp-2 leading-snug"
+                                    >
+                                      {booking.property.title}
+                                    </Link>
+                                    <p className="text-xs font-semibold text-zinc-850">
+                                      Total Price: ₹{booking.property.price?.toLocaleString("en-IN") || "Contact"}
+                                    </p>
+                                    <span className="inline-block text-[9px] font-extrabold uppercase px-2 py-0.5 rounded bg-zinc-250 text-zinc-700">
+                                      For {booking.property.listingType}
+                                    </span>
+                                  </div>
+                                </div>
+                              ) : (
+                                <p className="text-xs text-zinc-500 italic">Property details unavailable</p>
+                              )}
+                            </div>
+                          </div>
+
                         </div>
-                      ))}
-                    </div>
-
-                    <Divider />
-
-                    {/* Order Footer Summary */}
-                    <div className="pt-3 flex justify-between items-center">
-                      <div>
-                        <span className="text-xs text-zinc-400 font-bold">Payment Status:</span>
-                        <span className="ml-1 text-xs font-extrabold text-zinc-700">{order.paymentStatus}</span>
-                      </div>
-                      <Typography variant="body2" fontWeight="950">
-                        Total Paid: ₹{order.total}
-                      </Typography>
-                    </div>
-                  </Paper>
-                ))}
-              </div>
+                      </Paper>
+                    ))}
+                  </div>
+                )}
+              </>
             )}
           </div>
         )}
@@ -453,7 +569,7 @@ export default function CustomerProfilePage() {
                 Add Address
               </Button>
             </div>
-            
+
             <Divider />
 
             {addressesLoading ? (
@@ -481,7 +597,7 @@ export default function CustomerProfilePage() {
                         <span className="text-[10px] font-bold text-zinc-400">DEFAULT</span>
                       )}
                     </Stack>
-                    
+
                     <Typography variant="body2" fontWeight="700" color="text.primary" sx={{ pr: 8 }}>
                       {addr.addressLine}
                     </Typography>
@@ -542,7 +658,7 @@ export default function CustomerProfilePage() {
                   const urgencyLabel = enq.urgency || "Immediate";
                   const dateStr = enq.createdAt ? new Date(enq.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "-";
                   const typeLabel = enq.enquiryType || "Enquiry";
-                  
+
                   // Status colors mapping
                   let statusBg = "bg-amber-50 text-amber-700 border-amber-200";
                   if (enq.status === "Booked" || enq.status === "Contacted") {
@@ -567,11 +683,11 @@ export default function CustomerProfilePage() {
                             </span>
                             <span className="text-xs text-zinc-400 font-bold">{dateStr}</span>
                           </div>
-                          
+
                           <h4 className="font-extrabold text-zinc-900 text-base mt-1.5">
                             {propertyTitle}
                           </h4>
-                          
+
                           <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-xs text-zinc-500">
                             <span>📍 City: <strong className="text-zinc-800">{enq.city?.name || "Local Area"}</strong></span>
                             <span>⚡ Urgency: <strong className="text-zinc-800">{urgencyLabel}</strong></span>
@@ -600,13 +716,127 @@ export default function CustomerProfilePage() {
             )}
           </div>
         )}
+
+        {/* Tab 4: My Listings */}
+        {activeTab === 3 && (
+          <div className="space-y-6">
+            <div className="flex justify-between items-center mb-4">
+              <div>
+                <h3 className="text-lg font-bold text-gray-900">My Property Listings</h3>
+                <p className="text-zinc-500 text-xs mt-0.5">Track status and review details of your posted properties.</p>
+              </div>
+              <Button
+                variant="contained"
+                onClick={() => router.push("/post-property")}
+                startIcon={<AddIcon />}
+                sx={{ bgcolor: "black", textTransform: "none", borderRadius: 3, "&:hover": { bgcolor: "zinc-900" } }}
+              >
+                Post New Property
+              </Button>
+            </div>
+
+            {myPropertiesLoading ? (
+              <div className="text-center py-16 text-zinc-500 font-semibold text-sm">
+                Loading listings...
+              </div>
+            ) : myProperties.length === 0 ? (
+              <div className="bg-white rounded-xl border border-zinc-200 text-center py-16 px-4">
+                <span className="text-4xl">🏢</span>
+                <h4 className="text-base font-bold text-gray-900 mt-3">No listings submitted yet</h4>
+                <p className="text-zinc-500 text-sm mt-1 max-w-sm mx-auto">
+                  You haven't listed any properties for sale or rent yet. Post a property to find buyers/tenants.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {myProperties.map((prop) => {
+                  const image = prop.images && prop.images.length > 0 ? prop.images[0] : "/hero_bg.png";
+                  const dateStr = prop.createdAt ? new Date(prop.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "-";
+
+                  // Approval Status classes
+                  let approvalBg = "bg-amber-50 text-amber-700 border-amber-200";
+                  if (prop.status === "Approved") approvalBg = "bg-green-50 text-green-700 border-green-200";
+                  else if (prop.status === "Rejected") approvalBg = "bg-red-50 text-red-700 border-red-200";
+
+                  // Booking Status classes
+                  let bookingBg = "bg-green-500 text-white";
+                  if (prop.bookingStatus === "Reserved") bookingBg = "bg-amber-600 text-white";
+                  else if (prop.bookingStatus === "Booked") bookingBg = "bg-blue-600 text-white";
+
+                  return (
+                    <Paper
+                      key={prop._id}
+                      elevation={0}
+                      sx={{ p: 3, borderRadius: 3, border: 1, borderColor: "grey.200", bgcolor: "white" }}
+                    >
+                      <div className="flex flex-col md:flex-row gap-5">
+
+                        {/* Image */}
+                        <div className="w-full md:w-48 h-36 relative rounded-xl overflow-hidden border border-zinc-200 shrink-0">
+                          <img
+                            src={image}
+                            alt={prop.title}
+                            className="w-full h-full object-cover"
+                          />
+                          <span className="absolute top-2 left-2 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-zinc-950/80 text-white backdrop-blur-sm">
+                            For {prop.listingType}
+                          </span>
+                        </div>
+
+                        {/* Details */}
+                        <div className="flex-1 flex flex-col justify-between min-w-0">
+                          <div className="space-y-2">
+                            <div className="flex flex-wrap gap-2 items-center">
+                              <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${approvalBg}`}>
+                                Approval: {prop.status || "Pending"}
+                              </span>
+                              <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${bookingBg}`}>
+                                {prop.bookingStatus || "Available"}
+                              </span>
+                              <span className="text-[11px] text-zinc-450 font-medium ml-auto">{dateStr}</span>
+                            </div>
+
+                            <Link
+                              href={`/properties/${prop.slug}`}
+                              className="block font-extrabold text-zinc-900 text-lg hover:text-black line-clamp-1 leading-snug mt-1"
+                            >
+                              {prop.title}
+                            </Link>
+
+                            <p className="text-zinc-500 text-xs font-semibold">
+                              📍 {prop.locality?.name || "Locality"}{prop.city?.name ? `, ${prop.city.name}` : ""}
+                            </p>
+
+                            <div className="flex items-center gap-4 text-xs text-zinc-500 mt-2">
+                              <span>📐 Size: <strong className="text-zinc-800">{prop.areaValue} {prop.areaUnit}</strong></span>
+                              {prop.propertyType && (
+                                <span>🏢 Type: <strong className="text-zinc-800">{prop.propertyType}</strong></span>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="flex justify-between items-center mt-4 pt-3 border-t border-zinc-100">
+                            <span className="text-xs text-zinc-400 font-bold">LISTING PRICE</span>
+                            <span className="text-lg font-black text-zinc-950 font-sans">₹{prop.price?.toLocaleString("en-IN")}</span>
+                          </div>
+
+                        </div>
+
+                      </div>
+                    </Paper>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* DIALOG: Edit Profile details */}
       <Dialog open={editProfileOpen} onClose={() => setEditProfileOpen(false)} maxWidth="xs" fullWidth>
         <form onSubmit={handleSaveProfile}>
           <DialogTitle fontWeight="bold">Edit Profile Details</DialogTitle>
-          
+
           <DialogContent dividers>
             <Stack spacing={3}>
               {profileError && (

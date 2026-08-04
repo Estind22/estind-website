@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Drawer, Box, Typography, IconButton, Stack, Button } from "@mui/material";
+import { Drawer, IconButton, Button } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import DeleteIcon from "@mui/icons-material/Delete";
 import ShoppingBagIcon from "@mui/icons-material/ShoppingBag";
@@ -21,19 +21,31 @@ export default function CartDrawer() {
       anchor="right"
       open={cartOpen}
       onClose={() => setCartOpen(false)}
-      PaperProps={{
-        sx: {
-          width: { xs: "100%", sm: 360 }, // Sleek narrower width
-          display: "flex",
-          flexDirection: "column",
-          borderTopLeftRadius: { xs: 0, sm: 24 },
-          borderBottomLeftRadius: { xs: 0, sm: 24 },
-          boxShadow: -10,
-        },
+      slotProps={{
+        paper: {
+          sx: {
+            width: "100vw",
+            maxWidth: "100vw",
+            "@media (min-width: 900px)": {
+              width: "25vw",
+              maxWidth: "25vw",
+            },
+            "@media (min-width: 1300px)": {
+              width: "22vw",
+              maxWidth: "22vw",
+            },
+            backgroundColor: "var(--background)",
+            display: "flex",
+            flexDirection: "column",
+            borderTopLeftRadius: { xs: 0, sm: 24 },
+            borderBottomLeftRadius: { xs: 0, sm: 24 },
+            boxShadow: -10,
+          },
+        }
       }}
     >
       {/* Header */}
-      <Box sx={{ p: 3, display: "flex", justifyContent: "space-between", alignItems: "center", bgcolor: "#030712", color: "white" }}>
+      <div className="p-6 flex justify-between items-center bg-[#030712] text-white">
         <div className="flex items-start gap-3">
           <ShoppingBagIcon className="text-zinc-400 mt-[2px]" />
           <div>
@@ -44,79 +56,85 @@ export default function CartDrawer() {
         <IconButton onClick={() => setCartOpen(false)} sx={{ color: "white" }}>
           <CloseIcon />
         </IconButton>
-      </Box>
+      </div>
 
       {/* Cart Content Panel */}
-      <Box sx={{ flex: 1, overflowY: "auto", p: 3, display: "flex", flexDirection: "column", bgcolor: "#f8fafc" }}>
+      <div className="flex-1 overflow-y-auto p-6 flex flex-col bg-[#f8fafc]">
         {servicesInCart.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center">
             {/* White Rounded Rectangle Container */}
             <div className="w-full bg-white rounded-2xl border border-zinc-200 p-8 shadow-sm flex flex-col items-center justify-center text-center">
-              <div className="w-14 h-14 rounded-full bg-zinc-50 flex items-center justify-center mb-4 border border-zinc-150">
+              <div className="w-14 h-14 rounded-full bg-zinc-50 flex items-center justify-center mb-4 border border-zinc-200">
                 <RemoveShoppingCartOutlinedIcon className="w-6 h-6 text-zinc-400" />
               </div>
-              <Typography variant="subtitle1" fontWeight="800" color="text.primary" sx={{ letterSpacing: "-0.015em" }}>
+              <h4 className="font-extrabold text-base text-zinc-900 tracking-tight">
                 Your cart is empty
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 1, mb: 3, px: 1, lineHeight: 1.5, fontSize: "0.825rem" }}>
+              </h4>
+              <p className="text-zinc-500 text-xs mt-1 mb-6 px-1 leading-relaxed">
                 Browse our range of home care services to add packages.
-              </Typography>
+              </p>
               <button
                 onClick={() => {
                   setCartOpen(false);
                   router.push("/services");
                 }}
-                className="w-full py-2.5 bg-black hover:bg-zinc-800 text-white text-xs font-bold rounded-xl transition shadow-sm"
+                className="w-full py-2.5 bg-black hover:bg-zinc-800 text-white text-xs font-bold rounded-xl transition shadow-sm cursor-pointer"
               >
                 Explore Services
               </button>
             </div>
           </div>
         ) : (
-          <Stack spacing={2.5}>
+          <div className="flex flex-col gap-4">
             {servicesInCart.map((item) => (
-              <Stack
+              <div
                 key={item.serviceId}
-                direction="row"
-                spacing={2}
-                alignItems="center"
-                sx={{ p: 2, border: 1, borderColor: "grey.200", borderRadius: 4, bgcolor: "grey.50" }}
+                className="p-4 border border-zinc-100 rounded-xl bg-white shadow-sm hover:border-zinc-300 hover:shadow-md transition-all duration-200 flex items-center gap-4"
               >
                 {item.image && (
-                  <Box
-                    component="img"
+                  <img
                     src={item.image}
                     alt={item.name}
-                    sx={{ width: 64, height: 64, borderRadius: 3, objectFit: "cover", border: 1, borderColor: "grey.200" }}
+                    className="w-16 h-16 rounded-lg object-cover border border-zinc-100"
                   />
                 )}
-                <Box sx={{ flex: 1 }}>
-                  <Typography variant="body2" fontWeight="700" color="text.primary">
+                <div className="flex-1">
+                  <h4 className="font-bold text-sm text-zinc-900 leading-snug">
                     {item.name}
-                  </Typography>
-                  <Typography variant="subtitle2" fontWeight="900" color="text.primary" sx={{ mt: 0.5 }}>
+                  </h4>
+                  <p className="font-extrabold text-sm text-zinc-900 mt-1">
                     ₹{item.price}
-                  </Typography>
-                </Box>
+                  </p>
+                </div>
 
                 {/* Delete item */}
-                <IconButton onClick={() => removeFromCart(item.serviceId)} color="error" size="small" sx={{ alignSelf: "flex-start" }}>
-                  <DeleteIcon sx={{ fontSize: 20 }} />
+                <IconButton
+                  onClick={() => removeFromCart(item.serviceId)}
+                  color="error"
+                  size="small"
+                  sx={{
+                    alignSelf: "center",
+                    bgcolor: "#fef2f2",
+                    "&:hover": { bgcolor: "#fee2e2" },
+                  }}
+                >
+                  <DeleteIcon sx={{ fontSize: 18 }} />
                 </IconButton>
-              </Stack>
+              </div>
             ))}
-          </Stack>
+          </div>
         )}
-      </Box>
+      </div>
 
       {/* Footer Summary & Checkout */}
       {servicesInCart.length > 0 && (
-        <Box sx={{ p: 3, borderTop: 1, borderColor: "divider", bgcolor: "white" }}>
-          <Stack direction="row" justifyContent="space-between" sx={{ mb: 2.5 }}>
-            <Typography variant="body1" fontWeight="600" color="text.secondary">Subtotal</Typography>
-            <Typography variant="h6" fontWeight="900" color="text.primary">₹{subtotal}</Typography>
-          </Stack>
-          
+        <div className="p-6 border-t border-zinc-100 bg-white">
+          {/* Bill Details Container */}
+          <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-100 mb-6 flex justify-between items-center">
+            <span className="text-sm font-semibold text-zinc-600">Subtotal</span>
+            <span className="text-lg font-extrabold text-zinc-900">₹{subtotal}</span>
+          </div>
+
           <Button
             variant="contained"
             fullWidth
@@ -125,18 +143,23 @@ export default function CartDrawer() {
               router.push("/checkout/services");
             }}
             sx={{
-              py: 1.5,
+              py: 1.75,
               borderRadius: 4,
               bgcolor: "black",
-              fontWeight: 700,
+              fontWeight: 800,
               textTransform: "none",
               boxShadow: "none",
+              fontSize: "0.95rem",
               "&:hover": { bgcolor: "grey.900", boxShadow: "none" },
             }}
           >
             Proceed to Checkout
           </Button>
-        </Box>
+
+          <p className="text-[10px] text-center text-zinc-400 font-bold tracking-wide mt-3 uppercase flex items-center justify-center gap-1">
+            🔒 Secure checkout powered by Razorpay
+          </p>
+        </div>
       )}
     </Drawer>
   );
