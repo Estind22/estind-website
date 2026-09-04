@@ -26,9 +26,8 @@ export default function PropertyCard({ prop, onActionClick }) {
           className="w-full h-full object-cover"
         />
         {prop.bookingStatus && (
-          <span className={`absolute top-3 left-3 px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider text-white ${
-            prop.bookingStatus === "Available" ? "bg-emerald-600" : "bg-zinc-700"
-          }`}>
+          <span className={`absolute top-3 left-3 px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider text-white ${prop.bookingStatus === "Available" ? "bg-emerald-600" : "bg-zinc-700"
+            }`}>
             {prop.bookingStatus}
           </span>
         )}
