@@ -42,22 +42,22 @@ export default function EnquiryModal({ open, onClose, propertyId, enquiryType = 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4 animate-fadeIn">
-      <div className="bg-white rounded-2xl p-6 sm:p-8 w-full max-w-md shadow-2xl border border-gray-100 transform transition-all scale-100 duration-300">
-        
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm px-4 animate-fadeIn">
+      <div className="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-8 w-full max-w-md shadow-2xl border border-slate-200/80 transform transition-all scale-100 duration-300">
+
         {success ? (
           /* Success Screen View */
           <div className="text-center py-6">
-            <div className="w-16 h-16 bg-green-50 border border-green-200 text-[#0d5c46] rounded-full flex items-center justify-center mx-auto mb-4 text-3xl font-bold">
+            <div className="w-16 h-16 bg-blue-50 border border-blue-200 text-[#0028b8] rounded-full flex items-center justify-center mx-auto mb-4 text-3xl font-bold">
               ✓
             </div>
-            <h3 className="text-2xl font-bold text-gray-900 mb-2">Request Submitted!</h3>
-            <p className="text-gray-500 text-sm leading-relaxed mb-6 px-4">
+            <h3 className="text-2xl font-extrabold text-slate-900 mb-2">Request Submitted!</h3>
+            <p className="text-slate-500 text-sm leading-relaxed mb-6 px-4">
               Thank you! Your details have been recorded. Our property manager will reach out to you shortly.
             </p>
             <button
               onClick={handleClose}
-              className="w-full py-3 bg-[#0d5c46] hover:bg-[#093f30] text-white text-sm font-bold rounded-xl transition"
+              className="w-full py-3 bg-[#0028b8] hover:bg-[#001f8f] text-white text-sm font-bold rounded-xl transition cursor-pointer"
             >
               Close
             </button>
@@ -67,23 +67,26 @@ export default function EnquiryModal({ open, onClose, propertyId, enquiryType = 
           <>
             <div className="flex justify-between items-start mb-6">
               <div>
-                <h3 className="text-xl font-bold text-gray-900">
+                <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#0028b8] bg-blue-50 px-2.5 py-0.5 rounded-full mb-2">
+                  {enquiryType === "Call Request" ? "Callback" : "Property Enquiry"}
+                </span>
+                <h3 className="text-xl font-extrabold text-slate-900">
                   {enquiryType === "Call Request" ? "Request a Call" : "Submit Enquiry"}
                 </h3>
-                <p className="text-gray-500 text-xs mt-1">
+                <p className="text-slate-500 text-xs mt-1">
                   Provide urgency information to help us route your request quickly.
                 </p>
               </div>
-              <button 
-                onClick={handleClose} 
-                className="text-gray-400 hover:text-gray-600 focus:outline-none text-xl p-1"
+              <button
+                onClick={handleClose}
+                className="text-slate-400 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-full w-8 h-8 flex items-center justify-center focus:outline-none text-sm transition cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
             {error && (
-              <div className="p-3 bg-red-50 border border-red-200 text-red-600 rounded-lg text-xs mb-4">
+              <div className="p-3 bg-red-50 border border-red-200 text-red-600 rounded-xl text-xs mb-4 font-medium">
                 {error}
               </div>
             )}
@@ -91,7 +94,7 @@ export default function EnquiryModal({ open, onClose, propertyId, enquiryType = 
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* Urgency Selector */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
                   How urgent is your requirement?
                 </label>
                 <div className="grid grid-cols-1 gap-2">
@@ -100,12 +103,12 @@ export default function EnquiryModal({ open, onClose, propertyId, enquiryType = 
                     { label: "Within 15 Days", val: "Within 15 Days", desc: "Planning to finalize in the next couple of weeks" },
                     { label: "Just Exploring", val: "Just Exploring", desc: "Comparing properties, no immediate plans" }
                   ].map((opt) => (
-                    <label 
-                      key={opt.val} 
-                      className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition ${
-                        urgency === opt.val 
-                          ? "border-black bg-neutral-50/50" 
-                          : "border-gray-200 hover:bg-neutral-50/20"
+                    <label
+                      key={opt.val}
+                      className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition ${
+                        urgency === opt.val
+                          ? "border-[#0028b8] bg-blue-50/40"
+                          : "border-slate-200 hover:bg-slate-50"
                       }`}
                     >
                       <input
@@ -114,11 +117,11 @@ export default function EnquiryModal({ open, onClose, propertyId, enquiryType = 
                         value={opt.val}
                         checked={urgency === opt.val}
                         onChange={() => setUrgency(opt.val)}
-                        className="mt-1 accent-black"
+                        className="mt-1 accent-[#0028b8]"
                       />
                       <div>
-                        <span className="block text-sm font-semibold text-gray-900">{opt.label}</span>
-                        <span className="block text-[11px] text-gray-500 mt-0.5">{opt.desc}</span>
+                        <span className="block text-sm font-bold text-slate-900">{opt.label}</span>
+                        <span className="block text-[11px] text-slate-500 mt-0.5">{opt.desc}</span>
                       </div>
                     </label>
                   ))}
@@ -127,7 +130,7 @@ export default function EnquiryModal({ open, onClose, propertyId, enquiryType = 
 
               {/* Notes field */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
                   Any custom message or questions? (Optional)
                 </label>
                 <textarea
@@ -135,7 +138,7 @@ export default function EnquiryModal({ open, onClose, propertyId, enquiryType = 
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="e.g. Best time to call, specific requirements, floor preferences..."
                   rows={3}
-                  className="w-full p-3 text-sm text-black border border-gray-200 rounded-xl outline-none focus:ring-1 focus:ring-black placeholder-gray-400"
+                  className="w-full p-3 text-sm text-slate-900 bg-[#f8fafc] focus:bg-white border border-slate-200 rounded-xl outline-none focus:border-[#0028b8] focus:ring-2 focus:ring-[#0028b8]/10 placeholder-slate-400 transition resize-none"
                 />
               </div>
 
@@ -143,14 +146,14 @@ export default function EnquiryModal({ open, onClose, propertyId, enquiryType = 
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="w-1/2 py-3 border border-gray-200 text-gray-700 text-sm font-semibold rounded-xl hover:bg-gray-50"
+                  className="w-1/2 py-3 border border-slate-200 text-slate-700 text-sm font-bold rounded-xl hover:bg-slate-50 transition cursor-pointer"
                   disabled={submitting}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="w-1/2 py-3 bg-[#0d5c46] hover:bg-[#093f30] text-white text-sm font-bold rounded-xl transition"
+                  className="w-1/2 py-3 bg-[#0028b8] hover:bg-[#001f8f] text-white text-sm font-bold rounded-xl transition shadow-xs cursor-pointer disabled:opacity-50"
                   disabled={submitting}
                 >
                   {submitting ? "Submitting..." : "Submit"}

@@ -122,9 +122,9 @@ export default function SearchHero({ onSearch }) {
   const budgetOptions = searchTab === "Buy" ? BUDGET_OPTIONS_BUY : BUDGET_OPTIONS_RENT;
 
   return (
-    <div ref={containerRef} className="relative mt-8 max-w-3xl w-full">
-      {/* 3D Buy/Rent Selection Tabs with MUI Icons */}
-      <div className="flex gap-4 mb-4">
+    <div ref={containerRef} className="relative mt-7 max-w-3xl w-full">
+      {/* Buy/Rent/Sale Selection Tabs */}
+      <div className="flex flex-wrap gap-2.5 mb-3.5">
         <button
           type="button"
           onClick={() => {
@@ -133,12 +133,12 @@ export default function SearchHero({ onSearch }) {
             setMinBudget("");
             setMaxBudget("");
           }}
-          className={`flex items-center gap-2 px-6 py-3 text-sm font-bold rounded-xl transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0.5 ${searchTab === "Buy"
-              ? "bg-white text-black shadow-[0_6px_0_0_#d4d4d8] border border-zinc-200"
-              : "bg-white/10 text-white hover:bg-white/20 shadow-[0_4px_0_0_rgba(255,255,255,0.1)] border border-white/5"
+          className={`flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-xl transition-all duration-200 cursor-pointer ${searchTab === "Buy"
+              ? "bg-white text-[#0028b8] shadow-lg"
+              : "bg-white/15 backdrop-blur-md text-white hover:bg-white/25 border border-white/25"
             }`}
         >
-          <HomeIcon className="w-5 h-5" /> Buy
+          <HomeIcon className="w-4 h-4" /> Buy
         </button>
         <button
           type="button"
@@ -148,12 +148,12 @@ export default function SearchHero({ onSearch }) {
             setMinBudget("");
             setMaxBudget("");
           }}
-          className={`flex items-center gap-2 px-6 py-3 text-sm font-bold rounded-xl transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0.5 ${searchTab === "Rent"
-              ? "bg-white text-black shadow-[0_6px_0_0_#d4d4d8] border border-zinc-200"
-              : "bg-white/10 text-white hover:bg-white/20 shadow-[0_4px_0_0_rgba(255,255,255,0.1)] border border-white/5"
+          className={`flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-xl transition-all duration-200 cursor-pointer ${searchTab === "Rent"
+              ? "bg-white text-[#0028b8] shadow-lg"
+              : "bg-white/15 backdrop-blur-md text-white hover:bg-white/25 border border-white/25"
             }`}
         >
-          <KeyIcon className="w-5 h-5" /> Rent
+          <KeyIcon className="w-4 h-4" /> Rent
         </button>
         <button
           type="button"
@@ -164,28 +164,28 @@ export default function SearchHero({ onSearch }) {
               setShowLoginModal(true);
             }
           }}
-          className="flex items-center gap-2 px-6 py-3 text-sm font-bold rounded-xl transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0.5 bg-white/10 text-white hover:bg-white/20 shadow-[0_4px_0_0_rgba(255,255,255,0.1)] border border-white/5 cursor-pointer"
+          className="flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-xl transition-all duration-200 bg-white/15 backdrop-blur-md text-white hover:bg-white/25 border border-white/25 cursor-pointer"
         >
-          <SellIcon className="w-5 h-5" /> Sale
+          <SellIcon className="w-4 h-4" /> Sale
         </button>
       </div>
 
       {/* Main Search Bar Wrapper */}
-      <div className="bg-white/10 backdrop-blur-lg border border-white/15 rounded-2xl p-2.5 shadow-2xl relative">
-        <div className="flex items-center bg-white rounded-xl shadow-inner overflow-hidden">
-          {/* Location Button on the left with LocationIcon */}
+      <div className="relative">
+        <div className="flex items-center bg-white rounded-2xl shadow-2xl border border-white/80 p-1.5">
+          {/* Location Button on the left */}
           <button
             type="button"
             onClick={() => setShowModal(true)}
-            className="flex items-center gap-1 px-4 py-3 shrink-0 border-r border-gray-200 text-gray-800 hover:bg-gray-50 transition font-bold text-xs sm:text-sm"
+            className="flex items-center gap-1 px-3.5 py-2.5 shrink-0 border-r border-slate-200 text-slate-800 hover:bg-slate-50 rounded-l-xl transition font-bold text-xs sm:text-sm cursor-pointer"
           >
-            <LocationOnIcon className="w-4 h-4 text-zinc-600" />
+            <LocationOnIcon className="w-4 h-4 text-[#0028b8]" />
             <span>{selectedCity?.name || "Choose City"}</span>
-            <ArrowDropDownIcon className="w-4 h-4 text-zinc-400" />
+            <ArrowDropDownIcon className="w-4 h-4 text-slate-400" />
           </button>
 
           {/* Search Input Box */}
-          <form onSubmit={handleSearchSubmit} className="flex-1 flex items-center">
+          <form onSubmit={handleSearchSubmit} className="flex-1 flex items-center min-w-0">
             <input
               type="text"
               placeholder={
@@ -196,34 +196,35 @@ export default function SearchHero({ onSearch }) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => setIsExpanded(true)}
-              className="flex-1 h-12 px-4 text-black text-sm outline-none placeholder-gray-400 font-medium"
+              className="flex-1 min-w-0 h-11 px-3.5 text-slate-900 text-sm outline-none placeholder-slate-400 font-medium bg-transparent"
             />
             <button
               type="submit"
-              className="m-1.5 px-6 h-9 rounded-lg bg-black text-white hover:bg-zinc-900 transition font-extrabold text-xs sm:text-sm shrink-0"
+              className="px-5 sm:px-6 h-11 rounded-xl bg-[#0028b8] text-white hover:bg-[#001f8f] transition font-bold text-xs sm:text-sm shrink-0 shadow-sm cursor-pointer flex items-center gap-1.5"
             >
-              Search
+              <span>Search</span>
+              <span aria-hidden="true">→</span>
             </button>
           </form>
         </div>
 
         {/* Floating Expandable Advanced Filters Panel */}
         {isExpanded && (
-          <div className="absolute top-full left-0 right-0 mt-0 z-[9999] bg-white rounded-b-xl p-5 border-x border-b border-zinc-200 text-zinc-800 shadow-2xl animate-fadeIn space-y-5">
+          <div className="absolute top-full left-0 right-0 mt-2 z-[9999] bg-white rounded-2xl p-5 border border-slate-200 text-slate-800 shadow-2xl animate-fadeIn space-y-5">
             {/* MUI Tabs for Budget vs Property Type */}
             <Box sx={{ borderBottom: 1, borderColor: "divider", mb: 2 }}>
               <Tabs
                 value={activeTab}
                 onChange={(e, val) => setActiveTab(val)}
                 textColor="inherit"
-                TabIndicatorProps={{ sx: { bgcolor: "black" } }}
+                TabIndicatorProps={{ sx: { bgcolor: "#0028b8" } }}
                 sx={{
                   "& .MuiTab-root": {
                     textTransform: "none",
                     fontWeight: "bold",
                     fontSize: "0.85rem",
-                    color: "#71717a",
-                    "&.Mui-selected": { color: "black" }
+                    color: "#64748b",
+                    "&.Mui-selected": { color: "#0028b8" }
                   }
                 }}
               >
@@ -237,7 +238,7 @@ export default function SearchHero({ onSearch }) {
               <div className="space-y-5">
                 {/* Sector Type (Residential vs Commercial) */}
                 <div>
-                  <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-widest block mb-2">Sector Type</span>
+                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest block mb-2">Sector Type</span>
                   <div className="flex gap-2">
                     {["Residential", "Commercial"].map((sector) => (
                       <button
@@ -247,9 +248,9 @@ export default function SearchHero({ onSearch }) {
                           setSectorType(sector);
                           setSelectedPropertyTypes([]);
                         }}
-                        className={`px-4 py-1.5 text-xs font-bold rounded-lg border transition ${sectorType === sector
-                            ? "bg-black text-white border-black"
-                            : "bg-white text-zinc-600 border-zinc-200 hover:border-zinc-400"
+                        className={`px-4 py-1.5 text-xs font-bold rounded-lg border transition cursor-pointer ${sectorType === sector
+                            ? "bg-[#0028b8] text-white border-[#0028b8]"
+                            : "bg-white text-slate-600 border-slate-200 hover:border-slate-400"
                           }`}
                       >
                         {sector}
@@ -260,7 +261,7 @@ export default function SearchHero({ onSearch }) {
 
                 {/* Property Subtypes Multi-Selection */}
                 <div>
-                  <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-widest block mb-2">Property Types ({sectorType})</span>
+                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest block mb-2">Property Types ({sectorType})</span>
                   <div className="flex flex-wrap gap-2 max-h-36 overflow-y-auto pr-1">
                     {PROPERTY_TYPES[sectorType].map((type) => {
                       const isSel = selectedPropertyTypes.includes(type);
@@ -269,9 +270,9 @@ export default function SearchHero({ onSearch }) {
                           key={type}
                           type="button"
                           onClick={() => handlePropertyTypeToggle(type)}
-                          className={`px-3 py-1 text-xs rounded-full border transition font-medium ${isSel
-                              ? "bg-zinc-100 text-zinc-900 border-zinc-900"
-                              : "bg-white text-zinc-500 border-zinc-200 hover:border-zinc-300"
+                          className={`px-3 py-1 text-xs rounded-full border transition font-medium cursor-pointer ${isSel
+                              ? "bg-blue-50 text-[#0028b8] border-[#0028b8]"
+                              : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
                             }`}
                         >
                           {type} {isSel && "✓"}
@@ -284,8 +285,8 @@ export default function SearchHero({ onSearch }) {
                 {/* BHK Configuration (Only for Residential) */}
                 {sectorType === "Residential" && (
                   <div>
-                    <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-widest block mb-2">BHK Configuration</span>
-                    <div className="flex gap-2">
+                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest block mb-2">BHK Configuration</span>
+                    <div className="flex gap-2 flex-wrap">
                       {[1, 2, 3, 4, "5+"].map((bhkVal) => {
                         const isSel = selectedBhk.includes(bhkVal);
                         return (
@@ -293,9 +294,9 @@ export default function SearchHero({ onSearch }) {
                             key={bhkVal}
                             type="button"
                             onClick={() => handleBhkToggle(bhkVal)}
-                            className={`w-12 h-9 flex items-center justify-center text-xs font-bold rounded-lg border transition ${isSel
-                                ? "bg-black text-white border-black"
-                                : "bg-white text-zinc-600 border-zinc-200 hover:border-zinc-400"
+                            className={`w-12 h-9 flex items-center justify-center text-xs font-bold rounded-lg border transition cursor-pointer ${isSel
+                                ? "bg-[#0028b8] text-white border-[#0028b8]"
+                                : "bg-white text-slate-600 border-slate-200 hover:border-slate-400"
                               }`}
                           >
                             {bhkVal} {typeof bhkVal === "number" && "BHK"}
@@ -309,16 +310,16 @@ export default function SearchHero({ onSearch }) {
                 {/* Furnishing Status Options (Only visible when Rent category is selected) */}
                 {searchTab === "Rent" && (
                   <div>
-                    <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-widest block mb-2">Furnishing Status</span>
-                    <div className="flex gap-2">
+                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest block mb-2">Furnishing Status</span>
+                    <div className="flex gap-2 flex-wrap">
                       {["Unfurnished", "Semi-Furnished", "Fully-Furnished"].map((status) => (
                         <button
                           key={status}
                           type="button"
                           onClick={() => setFurnishingStatus(prev => prev === status ? "" : status)}
-                          className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition ${furnishingStatus === status
-                              ? "bg-black text-white border-black"
-                              : "bg-white text-zinc-600 border-zinc-200 hover:border-zinc-400"
+                          className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition cursor-pointer ${furnishingStatus === status
+                              ? "bg-[#0028b8] text-white border-[#0028b8]"
+                              : "bg-white text-slate-600 border-slate-200 hover:border-slate-400"
                             }`}
                         >
                           {status}
@@ -333,15 +334,15 @@ export default function SearchHero({ onSearch }) {
             {/* TAB CONTENT 2: Budget Details */}
             {activeTab === 1 && (
               <div className="space-y-4">
-                <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-widest block">Budget Limit</span>
+                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest block">Budget Limit</span>
                 <div className="grid grid-cols-2 gap-4">
                   {/* Min Budget */}
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-zinc-400 uppercase">Min Price</label>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase">Min Price</label>
                     <select
                       value={minBudget}
                       onChange={(e) => setMinBudget(e.target.value)}
-                      className="w-full h-10 px-3 rounded-lg border border-zinc-200 bg-white text-xs outline-none focus:border-black font-semibold"
+                      className="w-full h-10 px-3 rounded-lg border border-slate-200 bg-white text-xs outline-none focus:border-[#0028b8] font-semibold"
                     >
                       <option value="">No Min</option>
                       {budgetOptions.map((opt) => (
@@ -354,11 +355,11 @@ export default function SearchHero({ onSearch }) {
 
                   {/* Max Budget */}
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-zinc-400 uppercase">Max Price</label>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase">Max Price</label>
                     <select
                       value={maxBudget}
                       onChange={(e) => setMaxBudget(e.target.value)}
-                      className="w-full h-10 px-3 rounded-lg border border-zinc-200 bg-white text-xs outline-none focus:border-black font-semibold"
+                      className="w-full h-10 px-3 rounded-lg border border-slate-200 bg-white text-xs outline-none focus:border-[#0028b8] font-semibold"
                     >
                       <option value="">No Max</option>
                       {budgetOptions.map((opt) => (
@@ -373,7 +374,7 @@ export default function SearchHero({ onSearch }) {
             )}
 
             {/* Action Buttons Row */}
-            <div className="pt-4 border-t border-zinc-100 flex justify-end gap-3">
+            <div className="pt-4 border-t border-slate-100 flex justify-end gap-3">
               <button
                 type="button"
                 onClick={() => {
@@ -383,14 +384,14 @@ export default function SearchHero({ onSearch }) {
                   setMinBudget("");
                   setMaxBudget("");
                 }}
-                className="px-4 py-2 rounded-lg text-xs font-bold text-zinc-500 hover:text-zinc-800 transition"
+                className="px-4 py-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer"
               >
                 Reset Filters
               </button>
               <button
                 type="button"
                 onClick={() => handleSearchSubmit()}
-                className="px-6 py-2 rounded-lg text-xs font-bold bg-black text-white hover:bg-zinc-800 transition"
+                className="px-6 py-2 rounded-lg text-xs font-bold bg-[#0028b8] text-white hover:bg-[#001f8f] transition cursor-pointer"
               >
                 Apply Filters
               </button>

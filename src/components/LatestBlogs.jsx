@@ -29,23 +29,15 @@ export default function LatestBlogs() {
   }, []);
 
   return (
-    <section className="py-20 bg-white border-t border-zinc-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12">
-          <div className="text-left">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-full">
-              NEWS & ARTICLES
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-zinc-900 tracking-tight mt-4">
-              Latest Insights & Guides
-            </h2>
-            <p className="text-zinc-600 mt-2 text-sm sm:text-base max-w-xl">
-              Stay updated with modern architectural trends, sustainable luxury developments, and real estate guidance.
-            </p>
-          </div>
+    <section className="py-16 sm:py-20 bg-gradient-to-b from-white to-[#f8fafc] border-t border-slate-200/80 w-full">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-10 gap-4">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+            Latest <span className="text-[#0028b8]">Insights &amp; Guides</span>
+          </h2>
           <Link
             href="/blogs"
-            className="mt-4 md:mt-0 px-5 py-2.5 border border-zinc-200 rounded-full text-xs font-bold text-zinc-700 hover:bg-zinc-50 hover:border-zinc-300 transition-colors"
+            className="px-5 py-2.5 border border-slate-200 rounded-full text-sm font-semibold text-slate-700 hover:text-[#0028b8] hover:border-[#0028b8] hover:bg-blue-50/40 transition-colors shrink-0"
           >
             View All Articles →
           </Link>
@@ -53,15 +45,15 @@ export default function LatestBlogs() {
 
         {blogsLoading ? (
           <div className="flex items-center justify-center py-12">
-            <div className="w-8 h-8 border-2 border-zinc-200 border-t-emerald-600 rounded-full animate-spin"></div>
+            <div className="w-8 h-8 border-2 border-blue-100 border-t-[#0028b8] rounded-full animate-spin"></div>
           </div>
         ) : latestBlogs.length === 0 ? (
-          <div className="text-center py-12 border border-dashed border-zinc-200 rounded-2xl bg-zinc-50/50">
+          <div className="text-center py-12 border border-dashed border-slate-200 rounded-2xl bg-white">
             <span className="text-3xl">📝</span>
-            <p className="text-zinc-500 text-sm mt-3 font-semibold">No recent blog posts found.</p>
+            <p className="text-slate-500 text-sm mt-3 font-semibold">No recent blog posts found.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
             {latestBlogs.map((blog) => (
               <div key={blog._id || blog.slug} className="h-full">
                 <BlogCard blog={blog} />

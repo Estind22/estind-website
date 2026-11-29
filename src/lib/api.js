@@ -43,6 +43,7 @@ export const API_ROUTES = {
   // Properties
   PROPERTIES: "/properties",
   PROPERTY_BY_SLUG: (slug) => `/properties/${slug}`,
+  RELATED_PROPERTIES: (id) => `/properties/related/${id}`,
 
   // Customers Auth
   CUSTOMER_OTP_REQUEST: "/customers/otp/request",

@@ -49,63 +49,104 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50/50">
-      {/* Premium Dark Hero Section */}
-      <div
-        className="relative z-30 bg-cover bg-center bg-no-repeat min-h-[53vh] sm:min-h-[65vh] flex items-center py-12"
-        style={{ backgroundImage: "url('/desktop.png')" }}
-      >
-        {/* Dark Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/35 backdrop-blur-[0.5px]" />
+    <div className="min-h-screen bg-[#f8fafc]">
+      {/* Framed Rounded Hero Section (Reference-inspired Light Blue & White Layout) */}
+      <section className="bg-white border-b border-slate-100">
+        <div className="w-full px-4 sm:px-8 lg:px-12 pt-4 sm:pt-6 pb-8">
+          <div
+            className="relative z-30 bg-cover bg-center bg-no-repeat min-h-[54vh] sm:min-h-[62vh] flex items-center py-12 px-6 sm:px-12 lg:px-16 rounded-2xl sm:rounded-3xl shadow-xl"
+            style={{ backgroundImage: "url('/desktop.png')" }}
+          >
+            {/* Rounded Background Overlay */}
+            <div className="absolute inset-0 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-slate-950/85 via-slate-900/55 to-slate-900/20" />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full text-white">
-          {locationLoading ? (
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-400 bg-emerald-950/40 border border-emerald-500/25 px-3.5 py-1.5 rounded-full backdrop-blur-md">
-              <div className="w-3 h-3 border-2 border-emerald-400 border-t-white rounded-full animate-spin" />
-              Loading Location...
+            <div className="relative z-10 w-full max-w-4xl text-white">
+              {locationLoading ? (
+                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-blue-200 bg-[#0028b8]/60 border border-blue-400/30 px-3.5 py-1.5 rounded-full backdrop-blur-md">
+                  <div className="w-3 h-3 border-2 border-blue-200 border-t-white rounded-full animate-spin" />
+                  Loading Location...
+                </div>
+              ) : selectedCity ? (
+                <span className="inline-block text-xs font-bold uppercase tracking-widest text-blue-100 bg-[#0028b8]/70 border border-blue-300/30 px-3.5 py-1.5 rounded-full backdrop-blur-md">
+                  EXPLORE {selectedCity.name.toUpperCase()}
+                </span>
+              ) : (
+                <span className="inline-block text-xs font-bold uppercase tracking-widest text-blue-100 bg-[#0028b8]/70 border border-blue-300/30 px-3.5 py-1.5 rounded-full backdrop-blur-md">
+                  Estind Premium
+                </span>
+              )}
+
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight mt-5 max-w-3xl leading-[1.12]">
+                Find Your Dream{" "}
+                <span className="italic text-amber-300">Property</span>
+              </h1>
+              <p className="mt-3.5 text-sm sm:text-base text-slate-200 max-w-xl leading-relaxed font-medium">
+                Curated residential luxury properties, villa floor models, modern plots, and trusted home services.
+              </p>
+
+              {/* Search form component, only display when location is resolved */}
+              {!locationLoading && selectedCity && (
+                <SearchHero selectedCity={selectedCity} />
+              )}
             </div>
-          ) : selectedCity ? (
-            <span className="text-xs font-bold uppercase tracking-widest text-emerald-400 bg-emerald-950/40 border border-emerald-500/25 px-3.5 py-1.5 rounded-full backdrop-blur-md">
-              EXPLORE {selectedCity.name.toUpperCase()}
-            </span>
-          ) : (
-            <span className="text-xs font-bold uppercase tracking-widest text-emerald-400 bg-emerald-950/40 border border-emerald-500/25 px-3.5 py-1.5 rounded-full backdrop-blur-md">
-              EcoVillage Premium
-            </span>
-          )}
+          </div>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight mt-5 max-w-4xl leading-tight">
-            Find Your Dream <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-amber-300">Property</span>
-          </h1>
-          <p className="mt-3 text-sm sm:text-base text-gray-300 max-w-3xl leading-relaxed">
-            Curated residential luxury properties, villa floor models, and modern plots.
-          </p>
+          {/* Trust & Stats Strip (Blue & White Theme) */}
+          <div className="max-w-4xl mx-auto pt-8 pb-2 text-center">
+            <div className="inline-flex items-center gap-2.5 text-xs font-bold tracking-widest uppercase text-slate-700 mb-6">
+              <span className="w-2 h-2 rounded-full bg-[#0028b8]" />
+              <span>1,500+ Homeowners &amp; Families Trust</span>
+              <span className="text-[#0028b8] font-extrabold">Estind</span>
+            </div>
 
-          {/* Search form component, only display when location is resolved */}
-          {!locationLoading && selectedCity && (
-            <SearchHero selectedCity={selectedCity} />
-          )}
+            <div className="grid grid-cols-3 gap-4 sm:gap-10 max-w-2xl mx-auto">
+              <div>
+                <div className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                  500+ <span className="text-xs sm:text-sm font-bold text-[#0028b8]">homes</span>
+                </div>
+                <p className="text-[10px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider mt-1">
+                  Verified Listings
+                </p>
+              </div>
+              <div>
+                <div className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                  20+ <span className="text-xs sm:text-sm font-bold text-[#0028b8]">services</span>
+                </div>
+                <p className="text-[10px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider mt-1">
+                  Home &amp; Repair Experts
+                </p>
+              </div>
+              <div>
+                <div className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                  Zero <span className="text-xs sm:text-sm font-bold text-[#0028b8]">hassle</span>
+                </div>
+                <p className="text-[10px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider mt-1">
+                  Direct Bookings
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
 
       {/* Main Groups Area */}
-      <div className="max-w-7xl mx-auto px-4 mt-12">
+      <div className="w-full px-4 sm:px-8 lg:px-12 mt-12">
         {locationLoading || loading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-3">
-            <div className="w-10 h-10 border-4 border-gray-200 border-t-black rounded-full animate-spin"></div>
-            <p className="text-gray-500 font-semibold text-xs tracking-wide">Loading properties portfolio...</p>
+            <div className="w-10 h-10 border-4 border-blue-100 border-t-[#0028b8] rounded-full animate-spin"></div>
+            <p className="text-slate-500 font-semibold text-xs tracking-wide">Loading properties portfolio...</p>
           </div>
         ) : !selectedCity ? (
           /* Manual Location Selector fallback */
-          <div className="text-center py-20 bg-white border border-gray-200 rounded-2xl p-8 max-w-md mx-auto shadow-sm">
+          <div className="text-center py-20 bg-white border border-slate-200 rounded-2xl p-8 max-w-md mx-auto shadow-sm">
             <span className="text-5xl mb-4 block">📍</span>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">No Location Selected</h2>
-            <p className="text-gray-500 text-sm mb-6">
+            <h2 className="text-2xl font-bold text-slate-900 mb-2">No Location Selected</h2>
+            <p className="text-slate-500 text-sm mb-6">
               Please select a city to see the curated properties, localities, and active real estate options near you.
             </p>
             <button
               onClick={() => setShowModal(true)}
-              className="px-6 py-2.5 rounded-full bg-black text-white hover:bg-zinc-800 text-xs font-bold transition focus:outline-none"
+              className="px-6 py-2.5 rounded-full bg-[#0028b8] text-white hover:bg-[#001f8f] text-xs font-bold transition focus:outline-none cursor-pointer"
             >
               Choose City
             </button>
@@ -115,10 +156,10 @@ export default function Home() {
             {error}
           </div>
         ) : groups.length === 0 ? (
-          <div className="text-center py-20 bg-white border border-gray-200 rounded-2xl p-8">
+          <div className="text-center py-20 bg-white border border-slate-200 rounded-2xl p-8">
             <span className="text-5xl">🏡</span>
-            <h3 className="text-xl font-bold text-gray-900 mt-4">No collections active</h3>
-            <p className="text-gray-500 text-sm mt-2 max-w-sm mx-auto">
+            <h3 className="text-xl font-bold text-slate-900 mt-4">No collections active</h3>
+            <p className="text-slate-500 text-sm mt-2 max-w-sm mx-auto">
               We are currently setting up premium listing groups for {selectedCity.name}. Please check back shortly.
             </p>
           </div>
@@ -139,60 +180,68 @@ export default function Home() {
           </div>
         )}
 
-        {/* CITIES SECTON: Display all active cities with their images */}
-        {!locationLoading && allCities.length > 0 && (
-          <div className="mt-20 border-t border-gray-200/80 pt-16">
-            <div className="mb-8">
-              <h2 className="text-3xl font-black text-gray-900 tracking-tight">Explore Properties in Other Cities</h2>
-              <p className="text-gray-500 text-sm mt-2">
-                Click on any city to switch your current active region and see matched premium properties and layouts.
+        {/* Main Groups Area End */}
+      </div>
+
+      {/* CITIES SECTION: Compact City Switcher Options */}
+      {!locationLoading && allCities.length > 0 && (
+        <section className="mt-16 bg-white border-t border-slate-200/80 py-12">
+          <div className="w-full px-4 sm:px-8 lg:px-12">
+            <div className="mb-6">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                Explore <span className="text-[#0028b8]">Other Cities</span>
+              </h2>
+              <p className="text-slate-500 text-sm mt-1">
+                Switch your active city to discover properties and services available there.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5">
               {allCities.map((city) => {
                 const isActive = city._id === selectedCity?._id;
                 return (
-                  <div
+                  <button
                     key={city._id}
+                    type="button"
                     onClick={() => handleCityClick(city)}
-                    className={`relative rounded-2xl overflow-hidden aspect-[4/3] cursor-pointer group border-2 transition-all duration-300 ${isActive ? "border-black scale-[1.02] shadow-lg" : "border-transparent hover:scale-[1.01] hover:shadow-md"
+                    className={`relative aspect-square rounded-2xl overflow-hidden text-left transition-all duration-300 cursor-pointer group ${isActive
+                        ? "ring-2 ring-[#0028b8] ring-offset-2 shadow-lg"
+                        : "border border-slate-200/80 hover:shadow-xl hover:-translate-y-1"
                       }`}
                   >
-                    {/* City background image */}
                     <img
-                      src={city.image || "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=600"}
+                      src={city.image || "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=400"}
                       alt={city.name}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
 
-                    {/* Shadow overlay gradient */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/10" />
+                    {/* Subtle bottom gradient so image remains the highlight */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/10 to-transparent" />
 
-                    {/* City info layout */}
-                    <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
-                      <div>
-                        <h3 className="font-extrabold text-lg tracking-tight">{city.name}</h3>
-                        {isActive && (
-                          <span className="text-[10px] bg-white text-black px-2 py-0.5 rounded-full font-bold mt-1.5 inline-block uppercase tracking-wider">
-                            Active Location
-                          </span>
-                        )}
-                      </div>
+                    {/* Active badge at top-right */}
+                    {isActive && (
+                      <span className="absolute top-2.5 right-2.5 text-[10px] bg-[#0028b8] text-white px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider shadow-sm">
+                        Active
+                      </span>
+                    )}
+
+                    {/* City name at bottom */}
+                    <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-white">
+                      <h3 className="font-bold text-sm sm:text-base tracking-tight truncate">{city.name}</h3>
+                      <span className="text-xs text-white/80 group-hover:text-white group-hover:translate-x-0.5 transition-all">
+                        →
+                      </span>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
           </div>
-        )}
+        </section>
+      )}
 
-      </div>
-
-      {/* Full-width screen-edge Mobile App download promotion block */}
-      <div className="mt-20">
-        <DownloadApp />
-      </div>
+      {/* Mobile App download promotion block */}
+      <DownloadApp />
 
       {/* Latest blogs section */}
       <LatestBlogs />

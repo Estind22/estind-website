@@ -100,7 +100,7 @@ export default async function BlogDetailsPage({ params: paramsPromise }) {
         </p>
         <Link
           href="/blogs"
-          className="px-6 py-2.5 rounded-full bg-zinc-800 text-sm font-semibold hover:bg-zinc-700 text-white"
+          className="px-6 py-2.5 rounded-full bg-[#0028b8] text-sm font-semibold hover:bg-[#001f8f] text-white transition"
         >
           Back to Blogs
         </Link>
@@ -157,62 +157,68 @@ export default async function BlogDetailsPage({ params: paramsPromise }) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
 
-      {/* Hero Banner */}
-      <div className="w-full h-64 sm:h-80 md:h-96 relative overflow-hidden">
-        <img
-          src={
-            blog.image ||
-            "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1600&q=80"
-          }
-          alt={blog.title}
-          className="w-full h-full object-cover"
-        />
-        {/* Dark gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
+      <div className="w-full bg-gradient-to-br from-[#edf2fa] via-[#f1f5f9] to-[#e6eef9] min-h-screen">
+        {/* Framed Hero Banner */}
+        <div className="bg-white border-b border-slate-200/80">
+          <div className="w-full lg:w-[85%] mx-auto px-4 sm:px-6 pt-4 pb-8">
+            <div className="w-full h-64 sm:h-80 md:h-96 relative overflow-hidden rounded-2xl sm:rounded-3xl shadow-xl">
+              <img
+                src={
+                  blog.image ||
+                  "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1600&q=80"
+                }
+                alt={blog.title}
+                className="w-full h-full object-cover"
+              />
+              {/* Dark gradient overlay */}
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/40 to-transparent" />
 
-        {/* Hero text on image */}
-        <div className="absolute bottom-0 left-0 right-0 px-6 py-8 max-w-5xl mx-auto">
-          {/* Breadcrumbs */}
-          <nav className="flex text-xs text-zinc-300 mb-3 items-center gap-2">
-            <Link href="/" className="hover:text-white transition-colors">
-              Home
-            </Link>
-            <span>/</span>
-            <Link href="/blogs" className="hover:text-white transition-colors">
-              Blogs
-            </Link>
-            <span>/</span>
-            <span className="text-zinc-400 truncate max-w-xs">{blog.title}</span>
-          </nav>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white leading-tight drop-shadow-lg max-w-3xl">
-            {blog.title}
-          </h1>
-          <div className="flex items-center gap-4 mt-3 text-xs text-zinc-300">
-            <span className="font-semibold text-zinc-200">
-              By {blog.author || "Admin"}
-            </span>
-            <span className="w-1 h-1 rounded-full bg-zinc-500" />
-            <span>
-              {new Date(blog.createdAt).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}
-            </span>
+              {/* Hero text on image */}
+              <div className="absolute bottom-0 left-0 right-0 px-6 sm:px-10 py-8">
+                {/* Breadcrumbs */}
+                <nav className="flex text-xs text-slate-200 mb-3 items-center gap-2 font-medium">
+                  <Link href="/" className="hover:text-white transition-colors">
+                    Home
+                  </Link>
+                  <span>/</span>
+                  <Link href="/blogs" className="hover:text-white transition-colors">
+                    Blogs
+                  </Link>
+                  <span>/</span>
+                  <span className="text-blue-200 truncate max-w-xs">{blog.title}</span>
+                </nav>
+                <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white leading-tight drop-shadow-sm max-w-3xl">
+                  {blog.title}
+                </h1>
+                <div className="flex items-center gap-4 mt-3 text-xs text-slate-200">
+                  <span className="font-semibold text-white">
+                    By {blog.author || "Admin"}
+                  </span>
+                  <span className="w-1 h-1 rounded-full bg-blue-300" />
+                  <span>
+                    {new Date(blog.createdAt).toLocaleDateString("en-US", {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    })}
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Main Two-column Layout */}
-      <div className="max-w-6xl mx-auto px-4 py-10 grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-8 items-start">
-        {/* Left: Blog Content */}
-        <article className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
-          <BlogData blog={blog} hideHeader />
-        </article>
+        {/* Main Two-column Layout */}
+        <div className="w-full lg:w-[85%] mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-8 items-start">
+          {/* Left: Blog Content */}
+          <article className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <BlogData blog={blog} hideHeader />
+          </article>
 
-        {/* Right: Sticky Sidebar */}
-        <div className="lg:sticky lg:top-24 flex flex-col gap-6">
-          <LatestBlogsSidebar latestBlogs={latestBlogs} />
+          {/* Right: Sticky Sidebar */}
+          <div className="lg:sticky lg:top-24 flex flex-col gap-6">
+            <LatestBlogsSidebar latestBlogs={latestBlogs} />
+          </div>
         </div>
       </div>
     </>

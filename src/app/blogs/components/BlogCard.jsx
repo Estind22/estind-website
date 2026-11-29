@@ -19,26 +19,13 @@ export default function BlogCard({ blog }) {
         </div>
 
         {/* Content Details */}
-        <div className="p-5 flex-1 flex flex-col justify-between">
-          <div>
-            <h2 className="text-lg font-bold text-zinc-900 mb-2 line-clamp-2 transition-colors leading-snug">
-              {blog.title}
-            </h2>
-            <p className="text-zinc-600 text-xs md:text-sm line-clamp-3 mb-4 leading-relaxed">
-              {blog.excerpt || "Read this article written by our design and development experts at Estind."}
-            </p>
-          </div>
-
-          <div className="flex items-center justify-between pt-3 border-t border-zinc-100 text-[11px] text-zinc-500">
-            <span className="font-semibold text-zinc-700">{blog.author || "Admin"}</span>
-            <span>
-              {new Date(blog.createdAt).toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric'
-              })}
-            </span>
-          </div>
+        <div className="p-5 flex-1 flex flex-col">
+          <h2 className="text-lg font-bold text-slate-900 mb-2 line-clamp-2 transition-colors leading-snug">
+            {blog.title}
+          </h2>
+          <p className="text-slate-600 text-xs md:text-sm line-clamp-3 leading-relaxed">
+            {blog.excerpt || "Read this article written by our design and development experts at Estind."}
+          </p>
         </div>
       </Link>
     </article>

@@ -4,116 +4,112 @@ import React from "react";
 import Link from "next/link";
 import HomeIcon from "@mui/icons-material/Home";
 import SquareFootIcon from "@mui/icons-material/SquareFoot";
-import CorporateFareIcon from "@mui/icons-material/CorporateFare";
-import CompassCalibrationIcon from "@mui/icons-material/CompassCalibration";
 import EscalatorIcon from "@mui/icons-material/Escalator";
 
 export default function PropertyCard({ prop, onActionClick }) {
   const formatPriceLabel = (num) => {
-    if (!num) return "-";
-    if (num >= 10000000) return `${(num / 10000000).toFixed(2)} Cr`;
-    if (num >= 100000) return `${(num / 100000).toFixed(2)} Lakh`;
-    return `₹${num.toLocaleString()}`;
+    if (!num) return "Contact";
+    if (num >= 10000000) return `₹${(num / 10000000).toFixed(2)} Cr`;
+    if (num >= 100000) return `₹${(num / 100000).toFixed(1)} L`;
+    return `₹${num.toLocaleString("en-IN")}`;
   };
 
+  const detailUrl = `/properties/${prop.slug}-for-${(prop.listingType || "sale").toLowerCase()}-in-${prop.locality?.slug || "locality"}-in-${prop.city?.slug || "city"}`;
+
   return (
-    <div className="bg-white rounded-2xl border border-zinc-200/80 overflow-hidden flex flex-col md:flex-row hover:border-zinc-400 transition-all duration-300">
-      {/* Left side: Locked aspect-ratio Image layout */}
-      <div className="w-full md:w-[35%] h-[260px] md:h-auto min-h-[260px] bg-zinc-100 relative shrink-0 overflow-hidden">
+    <div className="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden hover:border-blue-200 hover:shadow-xl transition-all duration-300 flex flex-col h-full">
+      {/* Top Image with Floating Pills */}
+      <Link href={detailUrl} className="relative h-52 w-full bg-slate-100 overflow-hidden shrink-0 block">
         <img
           src={prop.images?.[0] || "/default_property.png"}
           alt={prop.title}
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          loading="lazy"
         />
-        {prop.bookingStatus && (
-          <span className={`absolute top-3 left-3 px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider text-white ${prop.bookingStatus === "Available" ? "bg-emerald-600" : "bg-zinc-700"
-            }`}>
-            {prop.bookingStatus}
-          </span>
-        )}
-      </div>
 
-      {/* Right side: Information block */}
-      <div className="flex-1 p-5 sm:p-6 flex flex-col justify-between space-y-4">
-        <div className="space-y-1">
-          <h3 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight">
-            {prop.title}
-          </h3>
-          <p className="text-xs font-semibold text-zinc-500">
-            {prop.bhk ? `${prop.bhk} BHK ` : ""}{prop.propertyType} for {prop.listingType} in {prop.locality?.name || ""}, {prop.city?.name || ""}
+        {/* Top-Right Floating Pill Badges (Reference Style) */}
+        <div className="absolute top-3 right-3 flex items-center gap-1.5 flex-wrap justify-end">
+          {prop.propertyType && (
+            <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#0028b8] text-white shadow-sm">
+              {prop.propertyType}
+            </span>
+          )}
+          {prop.bookingStatus && (
+            <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/95 backdrop-blur-sm text-slate-800 shadow-sm">
+              {prop.bookingStatus}
+            </span>
+          )}
+        </div>
+      </Link>
+
+      {/* Card Body */}
+      <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+        <div>
+          {/* Title + Price Row */}
+          <div className="flex items-start justify-between gap-3">
+            <Link href={detailUrl} className="min-w-0 flex-1">
+              <h3 className="text-base font-bold text-slate-900 line-clamp-1 group-hover:text-[#0028b8] transition-colors">
+                {prop.title}
+              </h3>
+            </Link>
+            <span className="text-base font-extrabold text-slate-900 shrink-0">
+              {formatPriceLabel(prop.price)}
+              {prop.listingType === "Rent" && <span className="text-[11px] font-medium text-slate-500">/mo</span>}
+            </span>
+          </div>
+
+          {/* Locality Subtitle */}
+          <p className="text-xs font-medium text-slate-500 mt-0.5 line-clamp-1">
+            {prop.locality?.name || "Local Area"}{prop.city?.name ? `, ${prop.city.name}` : ""}
           </p>
-          <div className="text-lg sm:text-xl font-black text-black pt-1">
-            {formatPriceLabel(prop.price)}
+
+          {/* Compact Spec Pills */}
+          <div className="flex flex-wrap items-center gap-1.5 mt-3">
+            {prop.bhk && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#f8fafc] border border-slate-200/80 text-[11px] font-semibold text-slate-700">
+                <HomeIcon sx={{ fontSize: 13 }} className="text-slate-400" />
+                {prop.bhk} BHK
+              </span>
+            )}
+            {prop.areaValue && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#f8fafc] border border-slate-200/80 text-[11px] font-semibold text-slate-700">
+                <SquareFootIcon sx={{ fontSize: 13 }} className="text-slate-400" />
+                {prop.areaValue} {prop.areaUnit}
+              </span>
+            )}
+            {prop.floor && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#f8fafc] border border-slate-200/80 text-[11px] font-semibold text-slate-700">
+                <EscalatorIcon sx={{ fontSize: 13 }} className="text-slate-400" />
+                Floor {prop.floor}
+              </span>
+            )}
           </div>
         </div>
 
-        {/* Specifications Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-3 gap-x-2 text-zinc-700 text-xs font-semibold border-y border-zinc-100 py-3">
+        {/* Action Buttons Row */}
+        <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
-            <HomeIcon className="w-4 h-4 text-zinc-400" />
-            <span>{prop.bhk ? `${prop.bhk} BHK` : ""} {prop.bathrooms ? `+ ${prop.bathrooms} Bath` : ""}</span>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <SquareFootIcon className="w-4 h-4 text-zinc-400" />
-            <span>{prop.areaValue} {prop.areaUnit}</span>
-          </div>
-
-          {prop.furnishingStatus && (
-            <div className="flex items-center gap-1.5">
-              <CorporateFareIcon className="w-4 h-4 text-zinc-400" />
-              <span>{prop.furnishingStatus}</span>
-            </div>
-          )}
-
-          {prop.facing && (
-            <div className="flex items-center gap-1.5">
-              <CompassCalibrationIcon className="w-4 h-4 text-zinc-400" />
-              <span>{prop.facing} Facing</span>
-            </div>
-          )}
-
-          {prop.floor && (
-            <div className="flex items-center gap-1.5">
-              <EscalatorIcon className="w-4 h-4 text-zinc-400" />
-              <span>Floor {prop.floor}</span>
-            </div>
-          )}
-        </div>
-
-        {/* Description snippet */}
-        {prop.description && (
-          <p className="text-xs text-zinc-400 leading-relaxed line-clamp-2">
-            {prop.description}
-          </p>
-        )}
-
-        {/* Buttons Row */}
-        <div className="flex items-center justify-between pt-2 flex-wrap gap-3">
-          <div className="flex gap-2">
             <button
               type="button"
               onClick={() => onActionClick(prop._id, "Enquiry")}
-              className="px-4 h-10 border border-zinc-300 hover:border-zinc-400 hover:bg-zinc-50 text-zinc-800 text-xs font-bold rounded-full transition cursor-pointer"
+              className="px-3 py-1.5 rounded-lg border border-slate-200 hover:border-[#0028b8] hover:text-[#0028b8] text-slate-700 text-[11px] font-bold transition cursor-pointer"
             >
-              Enquire Now
+              Enquire
             </button>
-
             <button
               type="button"
               onClick={() => onActionClick(prop._id, "Call Request")}
-              className="px-4 h-10 bg-[#0d5c46] hover:bg-[#093f30] text-white text-xs font-bold rounded-full transition cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-[#0028b8] text-[#0028b8] hover:text-white text-[11px] font-bold transition cursor-pointer"
             >
-              Request a Call
+              Call
             </button>
           </div>
 
-          {/* View Details Page link */}
           <Link
-            href={`/properties/${prop.slug}-for-${prop.listingType.toLowerCase()}-in-${prop.locality?.slug || "locality"}-in-${prop.city?.slug || "city"}`}
-            className="px-5 h-10 rounded-full bg-black hover:bg-zinc-900 text-white text-xs font-bold flex items-center justify-center transition"
+            href={detailUrl}
+            className="px-3.5 py-1.5 rounded-lg bg-[#0028b8] hover:bg-[#001f8f] text-white text-[11px] font-bold transition shrink-0"
           >
-            View Details
+            Details →
           </Link>
         </div>
       </div>

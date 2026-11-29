@@ -26,26 +26,24 @@ export default async function BlogsPage() {
   const blogs = await fetchBlogs();
 
   return (
-    <div className="w-full">
-      {/* Enhanced Hero Section */}
-      <div
-        className="w-full py-16 sm:py-20 mb-8"
-        style={{
-          background: "radial-gradient(circle at center, #1e293b 0%, #030712 100%)",
-        }}
-      >
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <h1 className="font-bold text-4xl md:text-5xl lg:text-6xl mb-3 tracking-tight text-white">
-            Read Our Blogs
+    <div className="w-full bg-gradient-to-br from-[#edf2fa] via-[#f1f5f9] to-[#e6eef9] min-h-screen">
+      {/* Light Header Band */}
+      <div className="w-full bg-white border-b border-slate-200/80 py-12 sm:py-16">
+        <div className="w-full lg:w-[85%] mx-auto px-4 sm:px-6 text-center">
+          <span className="inline-block text-xs font-bold uppercase tracking-wider text-[#0028b8] bg-blue-50 px-3.5 py-1.5 rounded-full mb-3">
+            Estind Journal
+          </span>
+          <h1 className="font-extrabold text-4xl md:text-5xl mb-3 tracking-tight text-slate-900">
+            Read Our <span className="text-[#0028b8]">Blogs</span>
           </h1>
-          <p className="max-w-2xl mx-auto text-sm md:text-base text-zinc-400">
-            Helpful insights and articles written by real estate and design experts at Estind.
+          <p className="max-w-2xl mx-auto text-sm md:text-base text-slate-500">
+            Helpful insights, real estate market guides, and home care articles written by experts at Estind.
           </p>
         </div>
       </div>
 
       {/* Main Grid Content */}
-      <div className="max-w-7xl mx-auto px-4 pb-16">
+      <div className="w-full lg:w-[85%] mx-auto px-4 sm:px-6 py-12">
         <BlogList blogs={blogs} />
       </div>
     </div>

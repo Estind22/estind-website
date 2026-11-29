@@ -30,7 +30,9 @@ import AddIcon from "@mui/icons-material/Add";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import CheckCircle from "@mui/icons-material/CheckCircle";
-import ShoppingBagIcon from "@mui/icons-material/ShoppingBag";
+import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
+import PersonOutlineIcon from "@mui/icons-material/Person";
+import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 
 export default function ServicesCheckoutPage() {
   const router = useRouter();
@@ -77,7 +79,7 @@ export default function ServicesCheckoutPage() {
       const res = await apiClient.get(API_ROUTES.CUSTOMER_ADDRESSES);
       const data = res.data?.data || [];
       setAddresses(data);
-      
+
       // Auto select default address
       const def = data.find((a) => a.isDefault);
       if (def) {
@@ -258,7 +260,7 @@ export default function ServicesCheckoutPage() {
             contact: customer.phone,
           },
           theme: {
-            color: "#000000",
+            color: "#0028b8",
           },
           modal: {
             ondismiss: function () {
@@ -283,12 +285,16 @@ export default function ServicesCheckoutPage() {
 
   if (!customer) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center py-20 px-4 text-center">
-        <Typography variant="h5" fontWeight="800" sx={{ mb: 2 }}>Authentication Required</Typography>
+      <div className="flex-1 flex flex-col items-center justify-center py-24 px-4 text-center bg-[#f8fafc]">
+        <Typography variant="h5" fontWeight="800" sx={{ mb: 1.5, color: "#0f172a" }}>Authentication Required</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
           Please login to view checkout page and manage your bookings.
         </Typography>
-        <Button variant="contained" onClick={() => setShowLoginModal(true)} sx={{ bgcolor: "black" }}>
+        <Button
+          variant="contained"
+          onClick={() => setShowLoginModal(true)}
+          sx={{ bgcolor: "#0028b8", "&:hover": { bgcolor: "#001f8f" }, borderRadius: "12px", textTransform: "none", fontWeight: 700, px: 4, py: 1.25 }}
+        >
           Login Now
         </Button>
       </div>
@@ -296,194 +302,234 @@ export default function ServicesCheckoutPage() {
   }
 
   return (
-    <div className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex-1 w-full">
-      <div className="mb-10">
-        <h1 className="text-3xl font-black text-gray-900 tracking-tight">Checkout</h1>
-        <p className="text-gray-500 text-sm mt-1">Review your details and place your order</p>
+    <div className="bg-gradient-to-br from-[#edf2fa] via-[#f1f5f9] to-[#e6eef9] flex-1 w-full pb-20">
+      {/* Top White Header Band */}
+      <div className="bg-white border-b border-slate-200/80 py-8">
+        <div className="w-full lg:w-[85%] mx-auto px-4 sm:px-6">
+          <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#0028b8] bg-blue-50 px-3 py-1 rounded-full mb-2">
+            Service Booking
+          </span>
+          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Checkout</h1>
+          <p className="text-slate-500 text-sm mt-1">Review your details, choose a service address, and complete your booking</p>
+        </div>
       </div>
 
-      {servicesInCart.length === 0 ? (
-        <div className="bg-white rounded-md p-8 border border-zinc-200 text-center py-16">
-          <Typography variant="h6" fontWeight="bold">Your cart is empty</Typography>
-          <p className="text-gray-500 text-sm mt-1">Please add service packages first.</p>
-          <Button variant="contained" onClick={() => router.push("/services")} sx={{ mt: 3, bgcolor: "black" }}>
-            View Services
-          </Button>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* LEFT COLUMN: Customer & Addresses CRUD */}
-          <div className="lg:col-span-8 space-y-6">
-            
-            {/* User Profile Info Card */}
-            <div className="bg-white rounded-md p-6 border border-zinc-200 space-y-4">
-              <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                👤 Contact Information
-              </h2>
-              <div className="h-[1px] bg-zinc-200 w-full" />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                <div>
-                  <span className="text-gray-400 block text-xs uppercase font-bold">Full Name</span>
-                  <span className="text-zinc-900 font-semibold">{customer.name}</span>
-                </div>
-                <div>
-                  <span className="text-gray-400 block text-xs uppercase font-bold">Mobile Number</span>
-                  <span className="text-zinc-900 font-semibold">{customer.phone}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Address Selection Card */}
-            <div className="bg-white rounded-md p-6 border border-zinc-200 space-y-4">
-              <div className="flex justify-between items-center">
-                <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                  📍 Service Address
-                </h2>
-                <Button
-                  size="small"
-                  onClick={() => handleOpenAddressDialog(null)}
-                  startIcon={<AddIcon />}
-                  sx={{ color: "black", border: 1, borderColor: "zinc-300", "&:hover": { bgcolor: "zinc-50" } }}
-                >
-                  Add Address
-                </Button>
-              </div>
-              <Divider />
-
-              {addresses.length === 0 ? (
-                <div className="text-center py-8 text-zinc-500 text-sm border border-dashed border-zinc-200 rounded-xl p-4">
-                  No service address added yet. Please add an address to book.
-                </div>
-              ) : (
-                <FormControl component="fieldset" className="w-full">
-                  <RadioGroup
-                    value={selectedAddressId}
-                    onChange={(e) => setSelectedAddressId(e.target.value)}
-                    className="space-y-3"
-                  >
-                    {addresses.map((addr) => (
-                      <div
-                        key={addr._id}
-                        onClick={() => setSelectedAddressId(addr._id)}
-                        className={`p-4 rounded-xl border transition-all duration-200 flex items-start gap-3 cursor-pointer ${
-                          selectedAddressId === addr._id
-                            ? "border-black bg-zinc-50/50"
-                            : "border-zinc-200 hover:border-zinc-300"
-                        }`}
-                      >
-                        <FormControlLabel
-                          value={addr._id}
-                          control={<Radio color="default" sx={{ p: 0.5 }} />}
-                          label=""
-                          sx={{ m: 0 }}
-                        />
-                        <div className="flex-1 space-y-1">
-                          <Stack direction="row" spacing={1} alignItems="center">
-                            <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-zinc-200 text-zinc-800">
-                              {addr.addressType}
-                            </span>
-                            {addr.isDefault && (
-                              <span className="text-[10px] font-bold text-zinc-400">DEFAULT</span>
-                            )}
-                          </Stack>
-                          <Typography variant="body2" sx={{ fontWeight: 600, color: "grey.800" }}>
-                            {addr.addressLine}
-                          </Typography>
-                          {addr.landmark && (
-                            <Typography variant="caption" color="text.secondary" display="block">
-                              Landmark: {addr.landmark}
-                            </Typography>
-                          )}
-                          <Typography variant="caption" color="text.secondary" display="block">
-                            {addr.city?.name || "Local"}, {addr.state} - {addr.pincode}
-                          </Typography>
-                        </div>
-
-                        {/* Address Actions */}
-                        <Stack direction="row" spacing={0.5}>
-                          <IconButton
-                            size="small"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleOpenAddressDialog(addr);
-                            }}
-                          >
-                            <EditIcon fontSize="small" sx={{ fontSize: 16 }} />
-                          </IconButton>
-                          <IconButton size="small" onClick={(e) => handleDeleteAddress(addr._id, e)} color="error">
-                            <DeleteIcon fontSize="small" sx={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Stack>
-                      </div>
-                    ))}
-                  </RadioGroup>
-                </FormControl>
-              )}
-            </div>
+      <div className="w-full lg:w-[85%] mx-auto px-4 sm:px-6 pt-8">
+        {servicesInCart.length === 0 ? (
+          <div className="bg-white rounded-2xl p-8 border border-slate-200 text-center py-16 shadow-xs">
+            <Typography variant="h6" fontWeight="bold" sx={{ color: "#0f172a" }}>Your cart is empty</Typography>
+            <p className="text-slate-500 text-sm mt-1">Please add service packages first.</p>
+            <Button
+              variant="contained"
+              onClick={() => router.push("/services")}
+              sx={{ mt: 3, bgcolor: "#0028b8", "&:hover": { bgcolor: "#001f8f" }, borderRadius: "12px", textTransform: "none", fontWeight: 700, px: 4 }}
+            >
+              View Services
+            </Button>
           </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-          {/* RIGHT COLUMN: Cart Summary & Bill */}
-          <div className="lg:col-span-4 space-y-6">
-            <div className="bg-white rounded-md p-6 border border-zinc-200 space-y-5">
-              <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                <ShoppingBagIcon /> Order Summary
-              </h2>
-              <div className="h-[1px] bg-zinc-200 w-full" />
+            {/* LEFT COLUMN: Customer & Addresses CRUD */}
+            <div className="lg:col-span-8 space-y-6">
 
-              {/* Items List */}
-              <div className="space-y-3 max-h-[280px] overflow-y-auto pr-1">
-                {servicesInCart.map((item) => (
-                  <div key={item.serviceId} className="flex gap-3 items-center">
-                    {item.image && (
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="w-12 h-12 rounded object-cover border border-zinc-200"
-                      />
-                    )}
-                    <div className="flex-1">
-                      <h4 className="text-sm font-bold text-gray-900 line-clamp-2">
-                        {item.name}
-                      </h4>
-                    </div>
-                    <span className="text-sm font-extrabold text-zinc-950">
-                      ₹{item.price}
-                    </span>
+              {/* User Profile Info Card */}
+              <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+                <div className="flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-xl bg-blue-50 text-[#0028b8] flex items-center justify-center shrink-0">
+                    <PersonOutlineIcon fontSize="small" />
+                  </span>
+                  <h2 className="text-lg font-bold text-slate-900">Contact Information</h2>
+                </div>
+                <div className="h-[1px] bg-slate-100 w-full" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <span className="text-slate-400 block text-[11px] uppercase font-bold tracking-wider">Full Name</span>
+                    <span className="text-slate-900 font-bold mt-0.5 block">{customer.name}</span>
                   </div>
-                ))}
+                  <div>
+                    <span className="text-slate-400 block text-[11px] uppercase font-bold tracking-wider">Mobile Number</span>
+                    <span className="text-slate-900 font-bold mt-0.5 block">{customer.phone}</span>
+                  </div>
+                </div>
               </div>
 
-              <div className="h-[1px] bg-zinc-200 w-full" />
+              {/* Address Selection Card */}
+              <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+                <div className="flex justify-between items-center gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="w-9 h-9 rounded-xl bg-blue-50 text-[#0028b8] flex items-center justify-center shrink-0">
+                      <LocationOnOutlinedIcon fontSize="small" />
+                    </span>
+                    <h2 className="text-lg font-bold text-slate-900">Service Address</h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenAddressDialog(null)}
+                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-[#0028b8] text-[#0028b8] hover:text-white text-xs font-bold transition cursor-pointer"
+                  >
+                    <AddIcon sx={{ fontSize: 16 }} />
+                    <span>Add Address</span>
+                  </button>
+                </div>
+                <div className="h-[1px] bg-slate-100 w-full" />
 
-              {/* Totals */}
-              <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-150 flex justify-between items-center w-full">
-                <span className="text-sm font-semibold text-zinc-600">Subtotal</span>
-                <span className="text-lg font-extrabold text-zinc-900">₹{subtotal}</span>
+                {addresses.length === 0 ? (
+                  <div className="text-center py-8 text-slate-500 text-sm border border-dashed border-slate-200 rounded-2xl p-4 bg-[#f8fafc]">
+                    No service address added yet. Please add an address to book.
+                  </div>
+                ) : (
+                  <FormControl component="fieldset" className="w-full">
+                    <RadioGroup
+                      value={selectedAddressId}
+                      onChange={(e) => setSelectedAddressId(e.target.value)}
+                      className="space-y-3"
+                    >
+                      {addresses.map((addr) => {
+                        const isSelected = selectedAddressId === addr._id;
+                        return (
+                          <div
+                            key={addr._id}
+                            onClick={() => setSelectedAddressId(addr._id)}
+                            className={`p-4 rounded-2xl border transition-all duration-200 flex items-start gap-3 cursor-pointer ${isSelected
+                                ? "border-[#0028b8] bg-blue-50/40"
+                                : "border-slate-200 hover:border-slate-300 bg-white"
+                              }`}
+                          >
+                            <FormControlLabel
+                              value={addr._id}
+                              control={
+                                <Radio
+                                  sx={{
+                                    p: 0.5,
+                                    color: "#94a3b8",
+                                    "&.Mui-checked": { color: "#0028b8" }
+                                  }}
+                                />
+                              }
+                              label=""
+                              sx={{ m: 0 }}
+                            />
+                            <div className="flex-1 space-y-1 min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0028b8]">
+                                  {addr.addressType}
+                                </span>
+                                {addr.isDefault && (
+                                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Default</span>
+                                )}
+                              </div>
+                              <p className="text-sm font-semibold text-slate-900 pt-0.5">
+                                {addr.addressLine}
+                              </p>
+                              {addr.landmark && (
+                                <p className="text-xs text-slate-500">
+                                  Landmark: {addr.landmark}
+                                </p>
+                              )}
+                              <p className="text-xs text-slate-500">
+                                {addr.city?.name || "Local"}, {addr.state} - {addr.pincode}
+                              </p>
+                            </div>
+
+                            {/* Address Actions */}
+                            <div className="flex items-center gap-1 shrink-0">
+                              <IconButton
+                                size="small"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleOpenAddressDialog(addr);
+                                }}
+                                sx={{ color: "#475569", "&:hover": { color: "#0028b8", bgcolor: "#eff6ff" } }}
+                              >
+                                <EditIcon sx={{ fontSize: 16 }} />
+                              </IconButton>
+                              <IconButton
+                                size="small"
+                                onClick={(e) => handleDeleteAddress(addr._id, e)}
+                                sx={{ color: "#dc2626", "&:hover": { bgcolor: "#fef2f2" } }}
+                              >
+                                <DeleteIcon sx={{ fontSize: 16 }} />
+                              </IconButton>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </RadioGroup>
+                  </FormControl>
+                )}
               </div>
+            </div>
 
-              <Button
-                variant="contained"
-                fullWidth
-                disabled={placingOrder || !selectedAddressId}
-                onClick={handlePlaceOrder}
-                sx={{
-                  py: 1.75,
-                  borderRadius: 4,
-                  bgcolor: "black",
-                  fontWeight: 800,
-                  textTransform: "none",
-                  boxShadow: "none",
-                  fontSize: "0.95rem",
-                  "&:hover": { bgcolor: "grey.900", boxShadow: "none" },
-                }}
-              >
-                {placingOrder ? "Placing Order..." : "Confirm & Place Order"}
-              </Button>
+            {/* RIGHT COLUMN: Cart Summary & Bill */}
+            <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-6">
+              <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-[0_12px_36px_-6px_rgba(15,23,42,0.12)] space-y-5">
+                <div className="flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-xl bg-blue-50 text-[#0028b8] flex items-center justify-center shrink-0">
+                    <ShoppingBagOutlinedIcon fontSize="small" />
+                  </span>
+                  <h2 className="text-lg font-bold text-slate-900">Order Summary</h2>
+                </div>
+                <div className="h-[1px] bg-slate-100 w-full" />
+
+                {/* Items List */}
+                <div className="space-y-3 max-h-[280px] overflow-y-auto pr-1">
+                  {servicesInCart.map((item) => (
+                    <div key={item.serviceId} className="flex gap-3 items-center">
+                      {item.image && (
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="w-12 h-12 rounded-xl object-cover border border-slate-100 shrink-0"
+                        />
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <h4 className="text-sm font-bold text-slate-900 line-clamp-2">
+                          {item.name}
+                        </h4>
+                      </div>
+                      <span className="text-sm font-extrabold text-slate-900 shrink-0">
+                        ₹{item.price}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="h-[1px] bg-slate-100 w-full" />
+
+                {/* Totals */}
+                <div className="p-4 rounded-xl bg-[#f8fafc] border border-slate-200/80 flex justify-between items-center w-full">
+                  <span className="text-sm font-semibold text-slate-600">Subtotal</span>
+                  <span className="text-lg font-extrabold text-slate-900">₹{subtotal}</span>
+                </div>
+
+                <Button
+                  variant="contained"
+                  fullWidth
+                  disabled={placingOrder || !selectedAddressId}
+                  onClick={handlePlaceOrder}
+                  sx={{
+                    py: 1.6,
+                    borderRadius: "12px",
+                    bgcolor: "#0028b8",
+                    fontWeight: 700,
+                    textTransform: "none",
+                    boxShadow: "none",
+                    fontSize: "0.95rem",
+                    "&:hover": { bgcolor: "#001f8f", boxShadow: "none" },
+                  }}
+                >
+                  {placingOrder ? "Placing Order..." : "Confirm & Place Order →"}
+                </Button>
+
+                <p className="text-[10px] text-center text-slate-400 font-bold tracking-wide uppercase">
+                  🔒 Secure checkout powered by Razorpay
+                </p>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* DIALOG: Add / Edit Address */}
       <Dialog open={addressDialogOpen} onClose={() => setAddressDialogOpen(false)} maxWidth="sm" fullWidth>
@@ -571,10 +617,10 @@ export default function ServicesCheckoutPage() {
           </DialogContent>
 
           <DialogActions sx={{ p: 3, gap: 1 }}>
-            <Button onClick={() => setAddressDialogOpen(false)} variant="outlined" disabled={savingAddress}>
+            <Button onClick={() => setAddressDialogOpen(false)} variant="outlined" disabled={savingAddress} sx={{ borderRadius: "10px", textTransform: "none" }}>
               Cancel
             </Button>
-            <Button type="submit" variant="contained" disabled={savingAddress} sx={{ bgcolor: "black", "&:hover": { bgcolor: "grey.800" } }}>
+            <Button type="submit" variant="contained" disabled={savingAddress} sx={{ bgcolor: "#0028b8", "&:hover": { bgcolor: "#001f8f" }, borderRadius: "10px", textTransform: "none", fontWeight: 700 }}>
               {savingAddress ? "Saving..." : "Save Address"}
             </Button>
           </DialogActions>
@@ -585,7 +631,7 @@ export default function ServicesCheckoutPage() {
       <Dialog open={orderSuccessOpen} onClose={handleCloseSuccess} maxWidth="xs" fullWidth>
         <DialogContent sx={{ textAlign: "center", py: 5, px: 3 }}>
           <CheckCircle color="success" sx={{ fontSize: 64, mb: 2 }} />
-          <Typography variant="h5" fontWeight="800" tracking="tight" gutterBottom>
+          <Typography variant="h5" fontWeight="800" gutterBottom>
             Order Placed successfully!
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
@@ -593,7 +639,7 @@ export default function ServicesCheckoutPage() {
           </Typography>
 
           {createdOrder && (
-            <Box sx={{ p: 2, bg: "zinc.50", border: 1, borderColor: "grey.200", borderRadius: 3, mb: 4, fontFamily: "monospace", fontSize: 14, fontWeight: 700 }}>
+            <Box sx={{ p: 2, bgcolor: "#f8fafc", border: 1, borderColor: "#e2e8f0", borderRadius: 3, mb: 4, fontFamily: "monospace", fontSize: 14, fontWeight: 700 }}>
               ID: {createdOrder.orderId}
             </Box>
           )}
@@ -602,7 +648,7 @@ export default function ServicesCheckoutPage() {
             variant="contained"
             fullWidth
             onClick={handleCloseSuccess}
-            sx={{ py: 1.5, borderRadius: 4, bgcolor: "black" }}
+            sx={{ py: 1.5, borderRadius: "12px", bgcolor: "#0028b8", "&:hover": { bgcolor: "#001f8f" }, textTransform: "none", fontWeight: 700 }}
           >
             Continue Browsing
           </Button>

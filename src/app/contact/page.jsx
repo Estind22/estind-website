@@ -119,84 +119,92 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="w-full bg-[#fcfcfc] text-zinc-800 font-sans">
-      {/* 1. Hero Section */}
-      <section className="relative overflow-hidden py-16 lg:py-20 bg-gradient-to-b from-zinc-900 to-zinc-950 text-white">
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-amber-500/5 rounded-full blur-2xl pointer-events-none" />
+    <div className="w-full bg-white text-slate-800">
+      {/* 1. Framed Hero Banner */}
+      <section className="bg-white border-b border-slate-200/80">
+        <div className="w-full px-4 sm:px-8 lg:px-12 pt-4 sm:pt-6 pb-8">
+          <div
+            className="relative bg-cover bg-center bg-no-repeat min-h-[32vh] sm:min-h-[38vh] flex items-center py-10 px-6 sm:px-12 lg:px-16 rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden"
+            style={{ backgroundImage: "url('/desktop.png')" }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-900/60 to-slate-900/25" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-400/10 border border-emerald-400/20">
-            CONNECT WITH US
-          </span>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight mt-4">
-            Get In <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-amber-300">Touch</span>
-          </h1>
-          <p className="mt-4 text-base sm:text-lg text-zinc-300 max-w-xl mx-auto leading-relaxed">
-            Have questions about our sustainable residences or booking a visit? Fill out the form, and our regional experts in {cityName} will get back to you.
-          </p>
+            <div className="relative z-10 w-full max-w-2xl text-white text-left">
+              <span className="inline-block text-xs font-bold uppercase tracking-widest text-blue-100 bg-[#0028b8]/75 border border-blue-300/30 px-3.5 py-1.5 rounded-full backdrop-blur-md">
+                Connect With Us
+              </span>
+              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] mt-4">
+                Get In <span className="italic text-amber-300">Touch</span>
+              </h1>
+              <p className="mt-3 text-sm sm:text-base text-slate-200 max-w-xl leading-relaxed font-medium">
+                Have questions about properties, site visits, or home services? Fill out the form and our team in {cityName} will get back to you shortly.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* 2. Form Section with Interactive Background */}
-      <section className="py-20 relative overflow-hidden bg-slate-50/50">
-        {/* Dot pattern background */}
-        <div className="absolute inset-0 bg-[#f9fafb] bg-[radial-gradient(#e2e8f0_1.5px,transparent_1.5px)] [background-size:20px_20px] pointer-events-none" />
-
-        {/* Soft glowing interactive vector shapes */}
-        <div className="absolute -top-20 left-1/3 w-[450px] h-[450px] bg-emerald-400/5 rounded-full blur-3xl pointer-events-none animate-pulse duration-[6000ms]" />
-        <div className="absolute -bottom-20 right-1/4 w-[400px] h-[400px] bg-amber-400/5 rounded-full blur-3xl pointer-events-none animate-pulse duration-[8000ms]" />
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+      {/* 2. Form & Contact Info Section */}
+      <section className="py-14 lg:py-18 bg-gradient-to-br from-[#edf2fa] via-[#f1f5f9] to-[#e6eef9]">
+        <div className="w-full lg:w-[85%] mx-auto px-4 sm:px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
 
             {/* Left Column: Office Details */}
-            <div className="lg:col-span-5 space-y-8 text-left">
+            <div className="lg:col-span-5 space-y-6 text-left">
               <div>
-                <h2 className="text-2xl font-extrabold text-zinc-900 tracking-tight">Contact Information</h2>
-                <p className="text-zinc-500 text-sm mt-2">
-                  Reach out directly via phone or email, or drop by our showroom model gallery in Uttar Pradesh.
+                <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Contact Information</h2>
+                <p className="text-slate-500 text-sm mt-1.5">
+                  Reach out directly via phone or email, or visit our office in {cityName}.
                 </p>
+                <div className="relative border-t border-slate-200 mt-4">
+                  <span className="absolute -top-[1.5px] left-0 w-9 h-[2.5px] bg-[#0028b8] rounded-full" />
+                </div>
               </div>
 
-              <div className="space-y-6">
+              <div className="space-y-4">
                 {/* Email Card */}
-                <div className="flex items-start gap-4 p-5 bg-white/70 backdrop-blur-md border border-zinc-200/80 rounded-2xl shadow-sm hover:shadow-md hover:border-emerald-500/40 hover:-translate-y-0.5 transition-all duration-300">
-                  <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+                <a
+                  href={`mailto:${details?.email || "info@estind.com"}`}
+                  className="flex items-start gap-4 p-5 bg-white border border-slate-200/80 rounded-2xl shadow-xs hover:shadow-md hover:border-blue-200 hover:-translate-y-0.5 transition-all duration-300 group"
+                >
+                  <div className="p-3 bg-blue-50 text-[#0028b8] group-hover:bg-[#0028b8] group-hover:text-white rounded-xl transition-colors shrink-0">
                     <EmailIcon />
                   </div>
                   <div>
-                    <h4 className="font-bold text-zinc-900 text-sm">Send an Email</h4>
-                    <p className="text-xs text-zinc-500 mt-0.5">Response within 24 hours</p>
-                    <a href={`mailto:${details?.email || "info@estind.com"}`} className="text-emerald-600 hover:text-emerald-700 font-bold text-sm mt-1.5 block">
+                    <h4 className="font-bold text-slate-900 text-sm">Send an Email</h4>
+                    <p className="text-xs text-slate-500 mt-0.5">Response within 24 hours</p>
+                    <span className="text-[#0028b8] font-bold text-sm mt-1.5 block">
                       {details?.email || "info@estind.com"}
-                    </a>
+                    </span>
                   </div>
-                </div>
+                </a>
 
                 {/* Phone Card */}
-                <div className="flex items-start gap-4 p-5 bg-white/70 backdrop-blur-md border border-zinc-200/80 rounded-2xl shadow-sm hover:shadow-md hover:border-amber-500/40 hover:-translate-y-0.5 transition-all duration-300">
-                  <div className="p-3 bg-amber-50 text-amber-600 rounded-xl">
+                <a
+                  href={`tel:${details?.phone || "+911204567890"}`}
+                  className="flex items-start gap-4 p-5 bg-white border border-slate-200/80 rounded-2xl shadow-xs hover:shadow-md hover:border-blue-200 hover:-translate-y-0.5 transition-all duration-300 group"
+                >
+                  <div className="p-3 bg-blue-50 text-[#0028b8] group-hover:bg-[#0028b8] group-hover:text-white rounded-xl transition-colors shrink-0">
                     <PhoneIcon />
                   </div>
                   <div>
-                    <h4 className="font-bold text-zinc-900 text-sm">Call Our Office</h4>
-                    <p className="text-xs text-zinc-500 mt-0.5">Mon - Sat from 9am to 6pm</p>
-                    <a href={`tel:${details?.phone || "+911204567890"}`} className="text-amber-600 hover:text-amber-700 font-bold text-sm mt-1.5 block">
+                    <h4 className="font-bold text-slate-900 text-sm">Call Our Office</h4>
+                    <p className="text-xs text-slate-500 mt-0.5">Mon – Sat from 9am to 6pm</p>
+                    <span className="text-[#0028b8] font-bold text-sm mt-1.5 block">
                       {details?.phone || "+91 120 4567890"}
-                    </a>
+                    </span>
                   </div>
-                </div>
+                </a>
 
                 {/* Address Card */}
-                <div className="flex items-start gap-4 p-5 bg-white/70 backdrop-blur-md border border-zinc-200/80 rounded-2xl shadow-sm hover:shadow-md hover:border-indigo-500/40 hover:-translate-y-0.5 transition-all duration-300">
-                  <div className="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
+                <div className="flex items-start gap-4 p-5 bg-white border border-slate-200/80 rounded-2xl shadow-xs">
+                  <div className="p-3 bg-blue-50 text-[#0028b8] rounded-xl shrink-0">
                     <LocationOnIcon />
                   </div>
                   <div>
-                    <h4 className="font-bold text-zinc-900 text-sm">Showroom & Gallery</h4>
-                    <p className="text-xs text-zinc-500 mt-0.5">Corporate office location</p>
-                    <p className="text-zinc-700 font-semibold text-sm mt-1.5 leading-relaxed">
+                    <h4 className="font-bold text-slate-900 text-sm">Office Address</h4>
+                    <p className="text-xs text-slate-500 mt-0.5">Corporate office location</p>
+                    <p className="text-slate-700 font-semibold text-sm mt-1.5 leading-relaxed">
                       {details?.address || `Sector 62, ${cityName}, Uttar Pradesh, 201301`}
                     </p>
                   </div>
@@ -205,16 +213,13 @@ export default function ContactPage() {
             </div>
 
             {/* Right Column: Contact Form */}
-            <div className="lg:col-span-7 bg-white/80 backdrop-blur-md border border-zinc-200/80 rounded-3xl p-8 lg:p-10 shadow-xl text-left hover:border-emerald-500/20 hover:shadow-emerald-500/5 transition-all duration-500 relative group">
-              {/* Inner glowing card accent */}
-              <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none group-hover:bg-emerald-500/10 transition-colors" />
-
-              <h3 className="text-xl font-bold text-zinc-900 mb-6 relative z-10">Send Us a Message</h3>
+            <div className="lg:col-span-7 bg-white border border-slate-200/90 rounded-2xl sm:rounded-3xl p-7 sm:p-10 shadow-lg shadow-slate-200/50 text-left">
+              <h3 className="text-xl font-extrabold text-slate-900 mb-6">Send Us a Message</h3>
 
               {status.success !== null && (
                 <div
-                  className={`p-4 rounded-xl mb-6 text-sm font-semibold border relative z-10 ${status.success
-                    ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                  className={`p-4 rounded-xl mb-6 text-sm font-semibold border ${status.success
+                    ? "bg-blue-50 border-blue-200 text-[#0028b8]"
                     : "bg-red-50 border-red-200 text-red-700"
                     }`}
                 >
@@ -222,10 +227,10 @@ export default function ContactPage() {
                 </div>
               )}
 
-              <form onSubmit={handleFormSubmit} className="space-y-6 relative z-10">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <form onSubmit={handleFormSubmit} className="space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
                       Full Name
                     </label>
                     <input
@@ -235,11 +240,11 @@ export default function ContactPage() {
                       value={formData.name}
                       onChange={handleInputChange}
                       placeholder="e.g. Rahul Singh"
-                      className="w-full px-4 py-3 bg-zinc-50/50 border border-zinc-200 rounded-xl focus:bg-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10 transition-all text-sm"
+                      className="w-full px-4 py-3 bg-[#f8fafc] border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[#0028b8] focus:ring-2 focus:ring-[#0028b8]/10 transition-all text-sm text-slate-900"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
                       Email Address
                     </label>
                     <input
@@ -249,14 +254,14 @@ export default function ContactPage() {
                       value={formData.email}
                       onChange={handleInputChange}
                       placeholder="e.g. rahulsingh@gmail.com"
-                      className="w-full px-4 py-3 bg-zinc-50/50 border border-zinc-200 rounded-xl focus:bg-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10 transition-all text-sm"
+                      className="w-full px-4 py-3 bg-[#f8fafc] border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[#0028b8] focus:ring-2 focus:ring-[#0028b8]/10 transition-all text-sm text-slate-900"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
                       Phone Number
                     </label>
                     <input
@@ -265,11 +270,11 @@ export default function ContactPage() {
                       value={formData.phone}
                       onChange={handleInputChange}
                       placeholder="e.g. +91 98765 43210"
-                      className="w-full px-4 py-3 bg-zinc-50/50 border border-zinc-200 rounded-xl focus:bg-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10 transition-all text-sm"
+                      className="w-full px-4 py-3 bg-[#f8fafc] border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[#0028b8] focus:ring-2 focus:ring-[#0028b8]/10 transition-all text-sm text-slate-900"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
                       Subject
                     </label>
                     <input
@@ -279,13 +284,13 @@ export default function ContactPage() {
                       value={formData.subject}
                       onChange={handleInputChange}
                       placeholder="e.g. Site Visit Booking"
-                      className="w-full px-4 py-3 bg-zinc-50/50 border border-zinc-200 rounded-xl focus:bg-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10 transition-all text-sm"
+                      className="w-full px-4 py-3 bg-[#f8fafc] border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[#0028b8] focus:ring-2 focus:ring-[#0028b8]/10 transition-all text-sm text-slate-900"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
                     Message
                   </label>
                   <textarea
@@ -295,7 +300,7 @@ export default function ContactPage() {
                     value={formData.message}
                     onChange={handleInputChange}
                     placeholder="Tell us about your requirements, layout preference, or preferred visit date..."
-                    className="w-full px-4 py-3 bg-zinc-50/50 border border-zinc-200 rounded-xl focus:bg-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10 transition-all text-sm resize-none"
+                    className="w-full px-4 py-3 bg-[#f8fafc] border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[#0028b8] focus:ring-2 focus:ring-[#0028b8]/10 transition-all text-sm text-slate-900 resize-none"
                   />
                 </div>
 
@@ -303,7 +308,7 @@ export default function ContactPage() {
                   <button
                     type="submit"
                     disabled={status.submitting}
-                    className="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-bold rounded-xl transition-all duration-200 shadow-md hover:shadow-emerald-500/20 disabled:opacity-50"
+                    className="w-full py-3.5 bg-[#0028b8] hover:bg-[#001f8f] text-white font-bold rounded-xl transition-all duration-200 shadow-sm disabled:opacity-50 cursor-pointer"
                   >
                     {status.submitting ? (
                       <span className="flex items-center justify-center gap-2">

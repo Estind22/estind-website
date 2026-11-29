@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Button } from "@mui/material";
+import Link from "next/link";
 
 export default function ProjectsGroup({ group }) {
   // Only display projects that are active
@@ -11,10 +11,10 @@ export default function ProjectsGroup({ group }) {
 
   // Helper to determine text brightness color depending on hex background brightness
   const getContrastTheme = (hexColor) => {
-    if (!hexColor) return { isDarkBg: false, title: "text-gray-900", desc: "text-gray-500" };
+    if (!hexColor) return { isDarkBg: false, title: "text-slate-900", desc: "text-slate-500" };
     const cleanHex = hexColor.replace("#", "");
     if (cleanHex.length !== 6) {
-      return { isDarkBg: false, title: "text-gray-900", desc: "text-gray-500" };
+      return { isDarkBg: false, title: "text-slate-900", desc: "text-slate-500" };
     }
     const r = parseInt(cleanHex.substring(0, 2), 16);
     const g = parseInt(cleanHex.substring(2, 4), 16);
@@ -23,24 +23,24 @@ export default function ProjectsGroup({ group }) {
     const isDarkBg = yiq < 128;
     return {
       isDarkBg,
-      title: isDarkBg ? "text-white" : "text-gray-900",
-      desc: isDarkBg ? "text-gray-300" : "text-gray-500"
+      title: isDarkBg ? "text-white" : "text-slate-900",
+      desc: isDarkBg ? "text-slate-300" : "text-slate-500"
     };
   };
 
   const theme = getContrastTheme(group.backgroundColor);
 
   return (
-    <div 
-      className="p-6 sm:p-8 rounded-2xl border mb-8 transition-all"
-      style={{ 
+    <section
+      className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl border shadow-xs transition-all"
+      style={{
         backgroundColor: group.backgroundColor || "#ffffff",
-        borderColor: theme.isDarkBg ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.08)"
+        borderColor: theme.isDarkBg ? "rgba(255,255,255,0.12)" : "rgba(226,232,240,0.9)"
       }}
     >
       {/* Header section */}
-      <div className="mb-6">
-        <h2 className={`text-2xl sm:text-3xl font-extrabold ${theme.title}`}>
+      <div className="mb-7">
+        <h2 className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${theme.title}`}>
           {group.title}
         </h2>
         {group.description && (
@@ -51,31 +51,31 @@ export default function ProjectsGroup({ group }) {
       </div>
 
       {projects.length === 0 ? (
-        <div className="bg-white/60 backdrop-blur-sm border border-dashed border-gray-300 p-8 rounded-xl text-center">
-          <p className="text-gray-400 text-sm italic">No active projects available in this group right now.</p>
+        <div className="bg-slate-50/80 border border-dashed border-slate-200 p-8 rounded-2xl text-center">
+          <p className="text-slate-400 text-sm italic">No active projects available in this group right now.</p>
         </div>
       ) : (
-        /* Layout Rendering conditional */
-        <div 
+        <div
           className={
             group.layoutType === "scroll"
-              ? "flex overflow-x-auto gap-4 pb-4 scrollbar-thin scrollbar-thumb-gray-200"
+              ? "flex overflow-x-auto gap-5 pb-4 scrollbar-thin scrollbar-thumb-slate-200"
               : "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"
           }
         >
           {projects.map((p) => {
             const hasImage = Array.isArray(p.images) && p.images.length > 0;
-            const displayImage = hasImage ? p.images[0] : "/hero_bg.png"; // Fallback placeholder
+            const displayImage = hasImage ? p.images[0] : "/hero_bg.png";
 
             return (
-              <div 
+              <Link
                 key={p._id}
-                className={`group flex-shrink-0 bg-white border border-gray-100 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 ${
-                  group.layoutType === "scroll" ? "w-[260px] sm:w-[280px]" : "w-full"
+                href={`/projects/${p.slug || p._id}`}
+                className={`group flex-shrink-0 bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-xs hover:shadow-xl hover:border-blue-200 hover:-translate-y-0.5 transition-all duration-300 flex flex-col ${
+                  group.layoutType === "scroll" ? "w-[275px] sm:w-[295px]" : "w-full"
                 }`}
               >
                 {/* Image Section */}
-                <div className="relative h-44 overflow-hidden bg-gray-100">
+                <div className="relative h-48 overflow-hidden bg-slate-100">
                   <img
                     src={displayImage}
                     alt={p.name}
@@ -83,55 +83,43 @@ export default function ProjectsGroup({ group }) {
                     loading="lazy"
                   />
                   {p.constructionStatus && (
-                    <span className="absolute top-2 left-2 text-[10px] font-bold uppercase tracking-wider bg-black text-white px-2 py-0.5 rounded">
+                    <span className="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wider bg-[#0028b8] text-white px-2.5 py-1 rounded-full shadow-sm">
                       {p.constructionStatus}
                     </span>
                   )}
                 </div>
 
                 {/* Body Details */}
-                <div className="p-4 flex flex-col justify-between h-[155px]">
+                <div className="p-4 flex-1 flex flex-col justify-between">
                   <div>
-                    <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                    <span className="inline-block text-[11px] font-bold text-[#0028b8] bg-blue-50 px-2.5 py-0.5 rounded-full">
                       {p.developer || "Premium Developer"}
                     </span>
-                    
-                    <h3 className="font-bold text-gray-800 text-base mt-1 line-clamp-1 group-hover:text-black transition-colors">
+
+                    <h3 className="font-bold text-slate-900 text-base mt-2 line-clamp-1 group-hover:text-[#0028b8] transition-colors">
                       {p.name}
                     </h3>
-                    
-                    <p className="text-gray-500 text-xs mt-0.5">
-                      📍 {p.locality?.name || "Local Area"}
+
+                    <p className="text-slate-500 text-xs mt-1 flex items-center gap-1 truncate">
+                      <svg className="w-3.5 h-3.5 text-[#0028b8] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                      <span className="truncate">{p.locality?.name || "Local Area"}</span>
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-gray-100 flex items-center justify-end">
-                    <Button
-                      variant="outlined"
-                      size="small"
-                      href={`/projects/${p.slug || p._id}`}
-                      sx={{
-                        textTransform: "none",
-                        borderRadius: "2px",
-                        fontWeight: "bold",
-                        borderColor: "black",
-                        color: "black",
-                        width: "100%",
-                        "&:hover": {
-                          borderColor: "black",
-                          backgroundColor: "rgba(0, 0, 0, 0.04)"
-                        }
-                      }}
-                    >
-                      View Details
-                    </Button>
+                  <div className="mt-4 pt-3.5 border-t border-slate-100">
+                    <span className="w-full inline-flex items-center justify-center py-2.5 rounded-xl bg-blue-50 text-[#0028b8] group-hover:bg-[#0028b8] group-hover:text-white text-xs font-bold transition-colors">
+                      View Project →
+                    </span>
                   </div>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>
       )}
-    </div>
+    </section>
   );
 }
