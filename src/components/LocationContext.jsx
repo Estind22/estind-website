@@ -155,12 +155,14 @@ export function LocationProvider({ children }) {
         }}
         maxWidth="sm"
         fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: "24px",
-            p: 1.5,
-            boxShadow: "0 25px 50px -12px rgb(15 23 42 / 0.18)",
-            backgroundColor: "#ffffff"
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: "24px",
+              p: 1.5,
+              boxShadow: "0 25px 50px -12px rgb(15 23 42 / 0.18)",
+              backgroundColor: "#ffffff"
+            }
           }
         }}
       >
@@ -217,9 +219,9 @@ export function LocationProvider({ children }) {
                     <button
                       key={city._id}
                       onClick={() => changeCity(city)}
-                      className={`relative overflow-hidden w-full h-32 rounded-2xl border text-center transition-all duration-300 group ${isActive
-                        ? "border-[#0028b8] ring-2 ring-[#0028b8] scale-[1.02] shadow-md"
-                        : "border-slate-200 hover:border-blue-300 hover:scale-[1.02]"
+                      className={`relative overflow-hidden w-full h-32 rounded-2xl text-center transition-all duration-300 group ${isActive
+                        ? "border-[3px] border-[#0028b8] shadow-md"
+                        : "border border-slate-200 hover:border-blue-300"
                         }`}
                       style={{ cursor: "pointer" }}
                     >

@@ -250,16 +250,18 @@ export default function Navbar() {
                     anchorEl={anchorEl}
                     open={Boolean(anchorEl)}
                     onClose={handleMenuClose}
-                    PaperProps={{
-                      sx: {
-                        bgcolor: "#ffffff",
-                        color: "#0f172a",
-                        border: "1px solid #e2e8f0",
-                        borderRadius: "16px",
-                        mt: 1.5,
-                        minWidth: 180,
-                        p: 1,
-                        boxShadow: "0 10px 25px -5px rgb(0 0 0 / 0.1)"
+                    slotProps={{
+                      paper: {
+                        sx: {
+                          bgcolor: "#ffffff",
+                          color: "#0f172a",
+                          border: "1px solid #e2e8f0",
+                          borderRadius: "16px",
+                          mt: 1.5,
+                          minWidth: 180,
+                          p: 1,
+                          boxShadow: "0 10px 25px -5px rgb(0 0 0 / 0.1)"
+                        }
                       }
                     }}
                   >
@@ -550,9 +552,11 @@ export default function Navbar() {
         <Dialog
           open={logoutDialogOpen}
           onClose={() => setLogoutDialogOpen(false)}
-          PaperProps={{
-            className: "bg-white border border-slate-200 rounded-2xl shadow-xl max-w-[360px] w-full",
-            style: { backgroundColor: "#ffffff" }
+          slotProps={{
+            paper: {
+              className: "bg-white border border-slate-200 rounded-2xl shadow-xl max-w-[360px] w-full",
+              style: { backgroundColor: "#ffffff" }
+            }
           }}
         >
           <div className="p-6 space-y-5 text-center sm:text-left">

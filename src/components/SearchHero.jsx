@@ -124,7 +124,7 @@ export default function SearchHero({ onSearch }) {
   return (
     <div ref={containerRef} className="relative mt-7 max-w-3xl w-full">
       {/* Buy/Rent/Sale Selection Tabs */}
-      <div className="flex flex-wrap gap-2.5 mb-3.5">
+      <div className="flex flex-wrap gap-2 sm:gap-2.5 mb-3">
         <button
           type="button"
           onClick={() => {
@@ -133,7 +133,7 @@ export default function SearchHero({ onSearch }) {
             setMinBudget("");
             setMaxBudget("");
           }}
-          className={`flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-xl transition-all duration-200 cursor-pointer ${searchTab === "Buy"
+          className={`flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all duration-200 cursor-pointer ${searchTab === "Buy"
               ? "bg-white text-[#0028b8] shadow-lg"
               : "bg-white/15 backdrop-blur-md text-white hover:bg-white/25 border border-white/25"
             }`}
@@ -148,7 +148,7 @@ export default function SearchHero({ onSearch }) {
             setMinBudget("");
             setMaxBudget("");
           }}
-          className={`flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-xl transition-all duration-200 cursor-pointer ${searchTab === "Rent"
+          className={`flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all duration-200 cursor-pointer ${searchTab === "Rent"
               ? "bg-white text-[#0028b8] shadow-lg"
               : "bg-white/15 backdrop-blur-md text-white hover:bg-white/25 border border-white/25"
             }`}
@@ -164,7 +164,7 @@ export default function SearchHero({ onSearch }) {
               setShowLoginModal(true);
             }
           }}
-          className="flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-xl transition-all duration-200 bg-white/15 backdrop-blur-md text-white hover:bg-white/25 border border-white/25 cursor-pointer"
+          className="flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all duration-200 bg-white/15 backdrop-blur-md text-white hover:bg-white/25 border border-white/25 cursor-pointer"
         >
           <SellIcon className="w-4 h-4" /> Sale
         </button>
@@ -172,35 +172,37 @@ export default function SearchHero({ onSearch }) {
 
       {/* Main Search Bar Wrapper */}
       <div className="relative">
-        <div className="flex items-center bg-white rounded-2xl shadow-2xl border border-white/80 p-1.5">
-          {/* Location Button on the left */}
+        <div className="flex flex-col sm:flex-row sm:items-center bg-white rounded-2xl shadow-2xl border border-white/80 p-2 sm:p-1.5 gap-1.5 sm:gap-0">
+          {/* Location Button on the left / top */}
           <button
             type="button"
             onClick={() => setShowModal(true)}
-            className="flex items-center gap-1 px-3.5 py-2.5 shrink-0 border-r border-slate-200 text-slate-800 hover:bg-slate-50 rounded-l-xl transition font-bold text-xs sm:text-sm cursor-pointer"
+            className="flex items-center justify-between sm:justify-start gap-1 px-3 sm:px-3.5 py-2 sm:py-2.5 shrink-0 border-b sm:border-b-0 sm:border-r border-slate-100 sm:border-slate-200 text-slate-800 hover:bg-slate-50 rounded-xl sm:rounded-l-xl sm:rounded-r-none transition font-bold text-xs sm:text-sm cursor-pointer"
           >
-            <LocationOnIcon className="w-4 h-4 text-[#0028b8]" />
-            <span>{selectedCity?.name || "Choose City"}</span>
+            <span className="flex items-center gap-1.5">
+              <LocationOnIcon className="w-4 h-4 text-[#0028b8]" />
+              <span>{selectedCity?.name || "Choose City"}</span>
+            </span>
             <ArrowDropDownIcon className="w-4 h-4 text-slate-400" />
           </button>
 
           {/* Search Input Box */}
-          <form onSubmit={handleSearchSubmit} className="flex-1 flex items-center min-w-0">
+          <form onSubmit={handleSearchSubmit} className="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-0 min-w-0">
             <input
               type="text"
               placeholder={
                 selectedCity?.name
-                  ? `Search projects, societies or localities in ${selectedCity.name}...`
+                  ? `Search projects or localities in ${selectedCity.name}...`
                   : "Search properties or projects..."
               }
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => setIsExpanded(true)}
-              className="flex-1 min-w-0 h-11 px-3.5 text-slate-900 text-sm outline-none placeholder-slate-400 font-medium bg-transparent"
+              className="w-full sm:flex-1 min-w-0 h-10 sm:h-11 px-3 sm:px-3.5 text-slate-900 text-sm outline-none placeholder-slate-400 font-medium bg-transparent"
             />
             <button
               type="submit"
-              className="px-5 sm:px-6 h-11 rounded-xl bg-[#0028b8] text-white hover:bg-[#001f8f] transition font-bold text-xs sm:text-sm shrink-0 shadow-sm cursor-pointer flex items-center gap-1.5"
+              className="w-full sm:w-auto px-5 sm:px-6 h-10 sm:h-11 rounded-xl bg-[#0028b8] text-white hover:bg-[#001f8f] transition font-bold text-xs sm:text-sm shrink-0 shadow-sm cursor-pointer flex items-center justify-center gap-1.5"
             >
               <span>Search</span>
               <span aria-hidden="true">→</span>
@@ -210,15 +212,15 @@ export default function SearchHero({ onSearch }) {
 
         {/* Floating Expandable Advanced Filters Panel */}
         {isExpanded && (
-          <div className="absolute top-full left-0 right-0 mt-2 z-[9999] bg-white rounded-2xl p-5 border border-slate-200 text-slate-800 shadow-2xl animate-fadeIn space-y-5">
+          <div className="absolute top-full left-0 right-0 mt-2 z-[9999] bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 text-slate-800 shadow-2xl animate-fadeIn space-y-5 max-h-[65vh] overflow-y-auto">
             {/* MUI Tabs for Budget vs Property Type */}
             <Box sx={{ borderBottom: 1, borderColor: "divider", mb: 2 }}>
               <Tabs
                 value={activeTab}
                 onChange={(e, val) => setActiveTab(val)}
                 textColor="inherit"
-                TabIndicatorProps={{ sx: { bgcolor: "#0028b8" } }}
                 sx={{
+                  "& .MuiTabs-indicator": { bgcolor: "#0028b8" },
                   "& .MuiTab-root": {
                     textTransform: "none",
                     fontWeight: "bold",
