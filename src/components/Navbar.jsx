@@ -63,6 +63,8 @@ export default function Navbar() {
   const citySlug = selectedCity?.slug || "noida";
   const cityName = selectedCity?.name || "Noida";
 
+  if (pathname === "/coming-soon") return null;
+
   return (
     <>
       {/* Top Moving Announcement Bar (Home page only) */}

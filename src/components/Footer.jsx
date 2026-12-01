@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useLocation } from "@/components/LocationContext";
 import { useAuth } from "@/components/AuthContext";
@@ -16,6 +16,7 @@ import TwitterIcon from "@mui/icons-material/Twitter";
 export default function Footer() {
   const footerRef = useRef(null);
   const router = useRouter();
+  const pathname = usePathname();
   const { selectedCity } = useLocation();
   const { customer, setShowLoginModal } = useAuth();
   const cityName = selectedCity?.name || "Noida";
@@ -50,6 +51,8 @@ export default function Footer() {
       })
       .catch(() => setLegalEnabled(false));
   }, []);
+
+  if (pathname === "/coming-soon") return null;
 
   return (
     <footer ref={footerRef} className="w-full px-3 sm:px-5 lg:px-7 pb-4 pt-8">
