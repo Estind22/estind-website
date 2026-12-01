@@ -119,9 +119,9 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="w-full bg-white text-slate-800">
+    <div className="w-full bg-transparent text-slate-800">
       {/* 1. Framed Hero Banner */}
-      <section className="bg-white border-b border-slate-200/80">
+      <section className="bg-transparent">
         <div className="w-full px-4 sm:px-8 lg:px-12 pt-4 sm:pt-6 pb-8">
           <div
             className="relative bg-cover bg-center bg-no-repeat min-h-[32vh] sm:min-h-[38vh] flex items-center py-10 px-6 sm:px-12 lg:px-16 rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden"
@@ -145,7 +145,7 @@ export default function ContactPage() {
       </section>
 
       {/* 2. Form & Contact Info Section */}
-      <section className="py-14 lg:py-18 bg-gradient-to-br from-[#edf2fa] via-[#f1f5f9] to-[#e6eef9]">
+      <section className="py-14 lg:py-18 bg-transparent">
         <div className="w-full lg:w-[85%] mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
 

@@ -29,7 +29,7 @@ export default function LatestBlogs() {
   }, []);
 
   return (
-    <section className="py-16 sm:py-20 bg-gradient-to-b from-white to-[#f8fafc] border-t border-slate-200/80 w-full">
+    <section className="py-16 sm:py-20 bg-transparent w-full">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-10 gap-4">
           <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">

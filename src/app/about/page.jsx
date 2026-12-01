@@ -23,9 +23,9 @@ export default function AboutPage() {
   const explorePropertiesUrl = `/sale/properties-for-sale-in-${citySlug}`;
 
   return (
-    <div className="w-full bg-white text-slate-800">
+    <div className="w-full bg-transparent text-slate-800">
       {/* 1. Light Blue & White Hero Section */}
-      <section className="bg-white border-b border-slate-200/80 py-12 lg:py-18">
+      <section className="bg-transparent py-12 lg:py-18">
         <div className="w-full lg:w-[85%] mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             {/* Left Content */}
@@ -118,7 +118,7 @@ export default function AboutPage() {
       </section>
 
       {/* 3. Core Values Section */}
-      <section className="py-16 lg:py-20 bg-white">
+      <section className="py-16 lg:py-20 bg-white/60 backdrop-blur-xs">
         <div className="w-full lg:w-[85%] mx-auto px-4 sm:px-6 text-center">
           <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider text-[#0028b8] bg-blue-50">
             The Pillars of Our Craft
@@ -193,7 +193,7 @@ export default function AboutPage() {
       <LatestBlogs />
 
       {/* 6. CTA Section */}
-      <section className="py-14 bg-[#f8fafc]">
+      <section className="py-14 bg-transparent">
         <div className="w-full lg:w-[85%] mx-auto px-4 sm:px-6">
           <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#001f8f] via-[#0028b8] to-[#003de6] text-white p-8 sm:p-12 text-center shadow-xl space-y-5">
             <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight max-w-3xl mx-auto">

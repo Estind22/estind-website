@@ -16,11 +16,13 @@ async function getPolicy() {
   }
 }
 
+export const revalidate = 300;
+
 export const metadata = {
-  title: "Privacy Policy | Estind",
+  title: "Privacy Policy",
   description:
     "Read the Privacy Policy of Estind to understand how we collect, use, and protect your personal information.",
-  alternates: { canonical: "https://www.estind.com/privacy-policy" },
+  alternates: { canonical: "/privacy-policy" },
 };
 
 export default async function PrivacyPolicyPage() {
@@ -29,9 +31,9 @@ export default async function PrivacyPolicyPage() {
   const lastUpdated = policy?.lastUpdated || policy?.updatedAt;
 
   return (
-    <div className="w-full bg-gradient-to-br from-[#edf2fa] via-[#f1f5f9] to-[#e6eef9] min-h-screen">
+    <div className="w-full bg-transparent min-h-screen">
       {/* Light Header Band */}
-      <div className="w-full bg-white border-b border-slate-200/80 py-12 sm:py-16">
+      <div className="w-full bg-white/70 backdrop-blur-sm border-b border-slate-200/80 py-12 sm:py-16">
         <div className="max-w-4xl mx-auto px-4 text-center">
           <nav className="flex justify-center text-xs text-slate-500 mb-4 gap-2 items-center font-medium">
             <Link href="/" className="hover:text-[#0028b8] transition-colors">Home</Link>

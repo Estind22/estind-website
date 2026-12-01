@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { buildPropertyPath } from "@/lib/seo";
 
 export default function PropertiesGroup({ group }) {
   // Only display properties that are active and available for booking
@@ -76,15 +77,12 @@ export default function PropertiesGroup({ group }) {
           {properties.map((p) => {
             const hasImage = Array.isArray(p.images) && p.images.length > 0;
             const displayImage = hasImage ? p.images[0] : "/hero_bg.png";
-            const typeSlug = p.listingType === "Rent" ? "rent" : "sale";
-            const locSlug = p.locality?.slug || "locality";
-            const citySlug = p.city?.slug || "city";
-            const seoSlug = `${p.slug}-for-${typeSlug}-in-${locSlug}-in-${citySlug}`;
+            const propHref = buildPropertyPath(p);
 
             return (
               <Link
                 key={p._id}
-                href={`/properties/${seoSlug}`}
+                href={propHref}
                 className={`group flex-shrink-0 bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-xs hover:shadow-xl hover:border-blue-200 hover:-translate-y-0.5 transition-all duration-300 flex flex-col ${
                   group.layoutType === "scroll" ? "w-[275px] sm:w-[295px]" : "w-full"
                 }`}

@@ -136,6 +136,7 @@ export function AuthProvider({ children }) {
     <AuthContext.Provider
       value={{
         customer,
+        setCustomer,
         loading,
         showLoginModal,
         setShowLoginModal,

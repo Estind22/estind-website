@@ -5,7 +5,7 @@ import PhoneIphoneIcon from "@mui/icons-material/PhoneIphone";
 
 export default function DownloadApp() {
   return (
-    <section className="bg-[#f8fafc] py-14 sm:py-18 w-full">
+    <section className="bg-transparent py-14 sm:py-18 w-full">
       <div className="w-full px-4 sm:px-8 lg:px-12">
         <div className="relative rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#001f8f] via-[#0028b8] to-[#003de6] text-white px-6 py-12 sm:px-12 lg:px-16 lg:py-16 overflow-hidden shadow-xl group">
           {/* Subtle decorative glows */}

@@ -1,37 +1,29 @@
 import React from "react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import BlogData from "../components/BlogData";
 import LatestBlogsSidebar from "../components/LatestBlogsSidebar";
 import { API_ROUTES } from "@/lib/api";
+import {
+  absoluteUrl,
+  DEFAULT_OG_IMAGE,
+  fetchServerJson,
+  SITE_LOGO,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/seo";
 
 export const revalidate = 60;
 
-const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
-
 async function getBlogData(slug) {
-  try {
-    const res = await fetch(`${BACKEND_URL}${API_ROUTES.BLOG_BY_SLUG(slug)}`, {
-      next: { revalidate: 60 },
-    });
-    if (!res.ok) return null;
-    const payload = await res.json();
-    return payload?.data || null;
-  } catch {
-    return null;
-  }
+  return fetchServerJson(API_ROUTES.BLOG_BY_SLUG(slug), { revalidate: 60 });
 }
 
 async function getLatestBlogs(limit = 3) {
-  try {
-    const res = await fetch(`${BACKEND_URL}${API_ROUTES.BLOGS_LATEST(limit)}`, {
-      next: { revalidate: 60 },
-    });
-    if (!res.ok) return [];
-    const payload = await res.json();
-    return Array.isArray(payload?.data) ? payload.data : [];
-  } catch {
-    return [];
-  }
+  const data = await fetchServerJson(API_ROUTES.BLOGS_LATEST(limit), {
+    revalidate: 60,
+  });
+  return Array.isArray(data) ? data : [];
 }
 
 // Dynamic SEO Metadata
@@ -41,16 +33,17 @@ export async function generateMetadata({ params: paramsPromise }) {
 
   if (!blog) {
     return {
-      title: "Blog Not Found | Estind",
+      title: "Blog Not Found",
       description: "The requested blog post does not exist.",
+      robots: { index: false, follow: true },
     };
   }
 
-  const siteUrl = "https://www.estind.com";
-  const blogUrl = `${siteUrl}/blogs/${blog.slug}`;
+  const blogPath = `/blogs/${blog.slug}`;
+  const blogUrl = absoluteUrl(blogPath);
 
   return {
-    title: `${blog.seo?.metaTitle || blog.title} | Estind Blog`,
+    title: blog.seo?.metaTitle || `${blog.title} | Estind Blog`,
     description: blog.seo?.metaDescription || blog.excerpt,
     keywords: [
       blog.title,
@@ -58,18 +51,16 @@ export async function generateMetadata({ params: paramsPromise }) {
       "Estind Blog",
       "Real Estate Insights",
     ],
-    alternates: { canonical: blog.seo?.canonicalUrl || blogUrl },
+    alternates: { canonical: blog.seo?.canonicalUrl || blogPath },
     openGraph: {
       title: blog.title,
       description: blog.excerpt,
       url: blogUrl,
-      siteName: "Estind",
+      siteName: SITE_NAME,
       type: "article",
       images: [
         {
-          url:
-            blog.image ||
-            "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80",
+          url: blog.image || DEFAULT_OG_IMAGE,
           alt: blog.title,
         },
       ],
@@ -78,6 +69,7 @@ export async function generateMetadata({ params: paramsPromise }) {
       card: "summary_large_image",
       title: blog.title,
       description: blog.excerpt,
+      images: [blog.image || DEFAULT_OG_IMAGE],
     },
   };
 }
@@ -90,40 +82,22 @@ export default async function BlogDetailsPage({ params: paramsPromise }) {
   ]);
 
   if (!blog) {
-    return (
-      <div className="max-w-3xl mx-auto py-24 text-center px-4">
-        <h1 className="text-2xl font-bold text-zinc-800 mb-2">
-          Blog Not Found
-        </h1>
-        <p className="text-zinc-500 mb-6">
-          The blog post you are looking for does not exist or has been removed.
-        </p>
-        <Link
-          href="/blogs"
-          className="px-6 py-2.5 rounded-full bg-[#0028b8] text-sm font-semibold hover:bg-[#001f8f] text-white transition"
-        >
-          Back to Blogs
-        </Link>
-      </div>
-    );
+    notFound();
   }
 
-  const siteUrl = "https://www.estind.com";
-  const blogUrl = `${siteUrl}/blogs/${blog.slug}`;
+  const blogUrl = absoluteUrl(`/blogs/${blog.slug}`);
 
   const blogSchema = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: blog.title,
     description: blog.excerpt,
-    image:
-      blog.image ||
-      "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80",
-    author: { "@type": "Organization", name: "Estind" },
+    image: blog.image || DEFAULT_OG_IMAGE,
+    author: { "@type": "Organization", name: SITE_NAME },
     publisher: {
       "@type": "Organization",
-      name: "Estind",
-      logo: { "@type": "ImageObject", url: `${siteUrl}/logo.png` },
+      name: SITE_NAME,
+      logo: { "@type": "ImageObject", url: SITE_LOGO },
     },
     datePublished: blog.createdAt,
     dateModified: blog.updatedAt,
@@ -134,12 +108,12 @@ export default async function BlogDetailsPage({ params: paramsPromise }) {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+      { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
       {
         "@type": "ListItem",
         position: 2,
         name: "Blogs",
-        item: `${siteUrl}/blogs`,
+        item: absoluteUrl("/blogs"),
       },
       { "@type": "ListItem", position: 3, name: blog.title, item: blogUrl },
     ],
@@ -157,9 +131,9 @@ export default async function BlogDetailsPage({ params: paramsPromise }) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
 
-      <div className="w-full bg-gradient-to-br from-[#edf2fa] via-[#f1f5f9] to-[#e6eef9] min-h-screen">
+      <div className="w-full bg-transparent min-h-screen">
         {/* Framed Hero Banner */}
-        <div className="bg-white border-b border-slate-200/80">
+        <div className="bg-transparent">
           <div className="w-full lg:w-[85%] mx-auto px-4 sm:px-6 pt-4 pb-8">
             <div className="w-full h-64 sm:h-80 md:h-96 relative overflow-hidden rounded-2xl sm:rounded-3xl shadow-xl">
               <img

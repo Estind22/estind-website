@@ -64,6 +64,14 @@ export const API_ROUTES = {
 
   // Customer Properties
   MY_PROPERTIES: "/properties/my-properties",
+
+  // Settings & Legal Support
+  SETTING_BY_KEY: (key) => `/settings/${key}`,
+  LEGAL_ENQUIRIES: "/legal-enquiries",
+  MY_LEGAL_ENQUIRIES: "/legal-enquiries/my-enquiries",
+
+  // SEO Sitemap
+  SITEMAP_DATA: "/sitemap",
 };
 
 export default apiClient;

@@ -302,9 +302,9 @@ export default function ServicesCheckoutPage() {
   }
 
   return (
-    <div className="bg-gradient-to-br from-[#edf2fa] via-[#f1f5f9] to-[#e6eef9] flex-1 w-full pb-20">
-      {/* Top White Header Band */}
-      <div className="bg-white border-b border-slate-200/80 py-8">
+    <div className="bg-transparent flex-1 w-full pb-20">
+      {/* Top Header Band */}
+      <div className="bg-white/75 backdrop-blur-sm border-b border-slate-200/80 py-8">
         <div className="w-full lg:w-[85%] mx-auto px-4 sm:px-6">
           <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#0028b8] bg-blue-50 px-3 py-1 rounded-full mb-2">
             Service Booking

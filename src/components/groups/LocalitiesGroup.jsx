@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { useLocation } from "@/components/LocationContext";
+import { buildProgrammaticSearchPath } from "@/lib/searchSeo";
 
 export default function LocalitiesGroup({ group }) {
   const { selectedCity } = useLocation();
@@ -74,7 +75,13 @@ export default function LocalitiesGroup({ group }) {
         >
           {localities.map((l) => {
             const citySlug = l.city?.slug || selectedCity?.slug || "noida";
-            const targetHref = `/sale/properties-for-sale-in-${citySlug}?locality=${l._id}`;
+            const targetHref = l.slug
+              ? buildProgrammaticSearchPath({
+                  mode: "Sale",
+                  citySlug,
+                  localitySlug: l.slug,
+                })
+              : `/sale/properties-for-sale-in-${citySlug}?locality=${l._id}`;
 
             return (
               <Link

@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLocation } from "@/components/LocationContext";
 import { useAuth } from "@/components/AuthContext";
 import { useCart } from "@/components/CartContext";
+import apiClient, { API_ROUTES } from "@/lib/api";
 import { Badge, Avatar, Menu, MenuItem, IconButton, Dialog, Drawer } from "@mui/material";
 import ShoppingBagIcon from "@mui/icons-material/ShoppingBag";
 import Person from "@mui/icons-material/Person";
@@ -32,6 +33,24 @@ export default function Navbar() {
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const [mobileBuyOpen, setMobileBuyOpen] = useState(false);
   const [mobileRentOpen, setMobileRentOpen] = useState(false);
+  const [legalSupportEnabled, setLegalSupportEnabled] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    apiClient
+      .get(API_ROUTES.SETTING_BY_KEY("legal_support_enabled"))
+      .then((res) => {
+        if (mounted) {
+          setLegalSupportEnabled(res.data?.data?.value !== false);
+        }
+      })
+      .catch(() => {
+        if (mounted) setLegalSupportEnabled(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [pathname]);
 
   const handleMenuOpen = (event) => {
     setAnchorEl(event.currentTarget);
@@ -61,7 +80,7 @@ export default function Navbar() {
       )}
 
       {/* Full-Width Light Theme Navbar */}
-      <nav className="bg-white/95 backdrop-blur-md text-slate-900 border-b border-slate-200/80 sticky top-0 z-50 w-full">
+      <nav className="bg-white/95 backdrop-blur-md text-slate-900 sticky top-0 z-50 w-full">
         <div className="w-full px-4 sm:px-8 lg:px-12">
           <div className="flex items-center justify-between h-20 sm:h-22">
 
@@ -106,11 +125,11 @@ export default function Navbar() {
                     <div className="space-y-3">
                       <h4 className="text-[10px] font-bold text-[#0028b8] uppercase tracking-widest border-b border-slate-100 pb-1.5">Popular Searches</h4>
                       <div className="flex flex-col gap-2 text-[12px] font-medium">
-                        <a href={`/sale/properties-for-sale-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">Property in {cityName}</a>
-                        <a href={`/sale/properties-for-sale-in-${citySlug}?furnishingStatus=Fully-Furnished`} className="text-slate-600 hover:text-[#0028b8] transition">Gated Flats in {cityName}</a>
-                        <a href={`/sale/properties-for-sale-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">No Brokerage Flats</a>
-                        <a href={`/sale/properties-for-sale-in-${citySlug}?maxPrice=5000000`} className="text-slate-600 hover:text-[#0028b8] transition">Buy under 50 Lakhs</a>
-                        <a href={`/sale/properties-for-sale-in-${citySlug}?bhk=2`} className="text-slate-600 hover:text-[#0028b8] transition">2 BHK Flats</a>
+                        <Link href={`/sale/properties-for-sale-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">Property in {cityName}</Link>
+                        <Link href={`/sale/properties-for-sale-in-${citySlug}?furnishingStatus=Fully-Furnished`} className="text-slate-600 hover:text-[#0028b8] transition">Gated Flats in {cityName}</Link>
+                        <Link href={`/sale/flats-for-sale-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">Flats for Sale in {cityName}</Link>
+                        <Link href={`/sale/properties-for-sale-in-${citySlug}?maxPrice=5000000`} className="text-slate-600 hover:text-[#0028b8] transition">Buy under 50 Lakhs</Link>
+                        <Link href={`/sale/2-bhk-flats-for-sale-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">2 BHK Flats in {cityName}</Link>
                       </div>
                     </div>
 
@@ -118,13 +137,13 @@ export default function Navbar() {
                     <div className="space-y-3">
                       <h4 className="text-[10px] font-bold text-[#0028b8] uppercase tracking-widest border-b border-slate-100 pb-1.5">Property Type</h4>
                       <div className="flex flex-col gap-2 text-[12px] font-medium">
-                        <a href={`/sale/properties-for-sale-in-${citySlug}?propertyType=Apartment`} className="text-slate-600 hover:text-[#0028b8] transition">Flats in {cityName}</a>
-                        <a href={`/sale/properties-for-sale-in-${citySlug}?propertyType=Builder%20Floor`} className="text-slate-600 hover:text-[#0028b8] transition">Builder Floors</a>
-                        <a href={`/sale/properties-for-sale-in-${citySlug}?propertyType=Plot`} className="text-slate-600 hover:text-[#0028b8] transition">Plots / Lands</a>
-                        <a href={`/sale/properties-for-sale-in-${citySlug}?propertyType=Villa`} className="text-slate-600 hover:text-[#0028b8] transition">Villas in {cityName}</a>
-                        <a href={`/sale/properties-for-sale-in-${citySlug}?propertyType=Independent%20House`} className="text-slate-600 hover:text-[#0028b8] transition">Houses in {cityName}</a>
-                        <a href={`/sale/properties-for-sale-in-${citySlug}?sectorType=Commercial&propertyType=Shop`} className="text-slate-600 hover:text-[#0028b8] transition">Commercial Shops</a>
-                        <a href={`/sale/properties-for-sale-in-${citySlug}?sectorType=Commercial&propertyType=Office%20Space`} className="text-slate-600 hover:text-[#0028b8] transition">Office Spaces</a>
+                        <Link href={`/sale/flats-for-sale-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">Flats in {cityName}</Link>
+                        <Link href={`/sale/builder-floor-for-sale-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">Builder Floors</Link>
+                        <Link href={`/sale/plot-for-sale-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">Plots / Lands</Link>
+                        <Link href={`/sale/villa-for-sale-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">Villas in {cityName}</Link>
+                        <Link href={`/sale/independent-house-for-sale-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">Houses in {cityName}</Link>
+                        <Link href={`/sale/shop-for-sale-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">Commercial Shops</Link>
+                        <Link href={`/sale/office-space-for-sale-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">Office Spaces</Link>
                       </div>
                     </div>
 
@@ -132,11 +151,11 @@ export default function Navbar() {
                     <div className="space-y-3">
                       <h4 className="text-[10px] font-bold text-[#0028b8] uppercase tracking-widest border-b border-slate-100 pb-1.5">By BHK</h4>
                       <div className="flex flex-col gap-2 text-[12px] font-medium">
-                        <a href={`/sale/properties-for-sale-in-${citySlug}?bhk=1`} className="text-slate-600 hover:text-[#0028b8] transition">1 BHK Flats for Sale</a>
-                        <a href={`/sale/properties-for-sale-in-${citySlug}?bhk=2`} className="text-slate-600 hover:text-[#0028b8] transition">2 BHK Flats for Sale</a>
-                        <a href={`/sale/properties-for-sale-in-${citySlug}?bhk=3`} className="text-slate-600 hover:text-[#0028b8] transition">3 BHK Flats for Sale</a>
-                        <a href={`/sale/properties-for-sale-in-${citySlug}?bhk=4`} className="text-slate-600 hover:text-[#0028b8] transition">4 BHK Flats for Sale</a>
-                        <a href={`/sale/properties-for-sale-in-${citySlug}?bhk=5`} className="text-slate-600 hover:text-[#0028b8] transition">5 BHK Flats for Sale</a>
+                        <Link href={`/sale/1-bhk-flats-for-sale-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">1 BHK Flats for Sale</Link>
+                        <Link href={`/sale/2-bhk-flats-for-sale-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">2 BHK Flats for Sale</Link>
+                        <Link href={`/sale/3-bhk-flats-for-sale-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">3 BHK Flats for Sale</Link>
+                        <Link href={`/sale/4-bhk-flats-for-sale-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">4 BHK Flats for Sale</Link>
+                        <Link href={`/sale/5-bhk-flats-for-sale-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">5 BHK Flats for Sale</Link>
                       </div>
                     </div>
                   </div>
@@ -157,10 +176,10 @@ export default function Navbar() {
                     <div className="space-y-3">
                       <h4 className="text-[10px] font-bold text-[#0028b8] uppercase tracking-widest border-b border-slate-100 pb-1.5">Popular Searches</h4>
                       <div className="flex flex-col gap-2 text-[12px] font-medium">
-                        <a href={`/rent/properties-for-rent-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">Rentals in {cityName}</a>
-                        <a href={`/rent/properties-for-rent-in-${citySlug}?furnishingStatus=Fully-Furnished`} className="text-slate-600 hover:text-[#0028b8] transition">Furnished Flats for Rent</a>
-                        <a href={`/rent/properties-for-rent-in-${citySlug}?furnishingStatus=Fully-Furnished`} className="text-slate-600 hover:text-[#0028b8] transition">Gated Flats for Rent</a>
-                        <a href={`/rent/properties-for-rent-in-${citySlug}?bhk=2`} className="text-slate-600 hover:text-[#0028b8] transition">2 BHK Flats for Rent</a>
+                        <Link href={`/rent/properties-for-rent-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">Rentals in {cityName}</Link>
+                        <Link href={`/rent/properties-for-rent-in-${citySlug}?furnishingStatus=Fully-Furnished`} className="text-slate-600 hover:text-[#0028b8] transition">Furnished Flats for Rent</Link>
+                        <Link href={`/rent/flats-for-rent-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">Flats for Rent in {cityName}</Link>
+                        <Link href={`/rent/2-bhk-flats-for-rent-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">2 BHK Flats for Rent</Link>
                       </div>
                     </div>
 
@@ -168,13 +187,13 @@ export default function Navbar() {
                     <div className="space-y-3">
                       <h4 className="text-[10px] font-bold text-[#0028b8] uppercase tracking-widest border-b border-slate-100 pb-1.5">Property Type</h4>
                       <div className="flex flex-col gap-2 text-[12px] font-medium">
-                        <a href={`/rent/properties-for-rent-in-${citySlug}?propertyType=Builder%20Floor`} className="text-slate-600 hover:text-[#0028b8] transition">Builder Floor for Rent</a>
-                        <a href={`/rent/properties-for-rent-in-${citySlug}?propertyType=Apartment`} className="text-slate-600 hover:text-[#0028b8] transition">Flats for Rent</a>
-                        <a href={`/rent/properties-for-rent-in-${citySlug}?propertyType=PG`} className="text-slate-600 hover:text-[#0028b8] transition">PG in {cityName}</a>
-                        <a href={`/rent/properties-for-rent-in-${citySlug}?propertyType=Independent%20House`} className="text-slate-600 hover:text-[#0028b8] transition">Houses for Rent</a>
-                        <a href={`/rent/properties-for-rent-in-${citySlug}?propertyType=Villa`} className="text-slate-600 hover:text-[#0028b8] transition">Villa for Rent</a>
-                        <a href={`/rent/properties-for-rent-in-${citySlug}?sectorType=Commercial&propertyType=Office%20Space`} className="text-slate-600 hover:text-[#0028b8] transition">Office Space for Rent</a>
-                        <a href={`/rent/properties-for-rent-in-${citySlug}?sectorType=Commercial&propertyType=Shop`} className="text-slate-600 hover:text-[#0028b8] transition">Shop for Rent</a>
+                        <Link href={`/rent/builder-floor-for-rent-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">Builder Floor for Rent</Link>
+                        <Link href={`/rent/flats-for-rent-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">Flats for Rent</Link>
+                        <Link href={`/rent/pg-for-rent-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">PG in {cityName}</Link>
+                        <Link href={`/rent/independent-house-for-rent-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">Houses for Rent</Link>
+                        <Link href={`/rent/villa-for-rent-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">Villa for Rent</Link>
+                        <Link href={`/rent/office-space-for-rent-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">Office Space for Rent</Link>
+                        <Link href={`/rent/shop-for-rent-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">Shop for Rent</Link>
                       </div>
                     </div>
 
@@ -182,12 +201,12 @@ export default function Navbar() {
                     <div className="space-y-3">
                       <h4 className="text-[10px] font-bold text-[#0028b8] uppercase tracking-widest border-b border-slate-100 pb-1.5">By BHK</h4>
                       <div className="flex flex-col gap-2 text-[12px] font-medium">
-                        <a href={`/rent/properties-for-rent-in-${citySlug}?bhk=1`} className="text-slate-600 hover:text-[#0028b8] transition">1 RK/1 BHK for Rent</a>
-                        <a href={`/rent/properties-for-rent-in-${citySlug}?bhk=2`} className="text-slate-600 hover:text-[#0028b8] transition">2 BHK Flats for Rent</a>
-                        <a href={`/rent/properties-for-rent-in-${citySlug}?bhk=3`} className="text-slate-600 hover:text-[#0028b8] transition">3 BHK Flats for Rent</a>
-                        <a href={`/rent/properties-for-rent-in-${citySlug}?bhk=4`} className="text-slate-600 hover:text-[#0028b8] transition">4 BHK Flats for Rent</a>
-                        <a href={`/rent/properties-for-rent-in-${citySlug}?bhk=5`} className="text-slate-600 hover:text-[#0028b8] transition">5 BHK Flats for Rent</a>
-                        <a href={`/rent/properties-for-rent-in-${citySlug}?bhk=Studio`} className="text-slate-600 hover:text-[#0028b8] transition">Studio Apartments</a>
+                        <Link href={`/rent/1-bhk-flats-for-rent-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">1 RK/1 BHK for Rent</Link>
+                        <Link href={`/rent/2-bhk-flats-for-rent-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">2 BHK Flats for Rent</Link>
+                        <Link href={`/rent/3-bhk-flats-for-rent-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">3 BHK Flats for Rent</Link>
+                        <Link href={`/rent/4-bhk-flats-for-rent-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">4 BHK Flats for Rent</Link>
+                        <Link href={`/rent/5-bhk-flats-for-rent-in-${citySlug}`} className="text-slate-600 hover:text-[#0028b8] transition">5 BHK Flats for Rent</Link>
+                        <Link href={`/rent/flats-for-rent-in-${citySlug}?bhk=Studio`} className="text-slate-600 hover:text-[#0028b8] transition">Studio Apartments</Link>
                       </div>
                     </div>
                   </div>
@@ -197,6 +216,12 @@ export default function Navbar() {
                 <Link href="/services" className="hover:text-[#0028b8] transition-colors">
                   Services
                 </Link>
+
+                {legalSupportEnabled && (
+                  <Link href="/legal-support" className="hover:text-[#0028b8] transition-colors">
+                    Legal Support
+                  </Link>
+                )}
 
                 <Link href="/blogs" className="hover:text-[#0028b8] transition-colors">
                   Blogs
@@ -390,35 +415,35 @@ export default function Navbar() {
                   <div>
                     <p className="px-3 text-[10px] font-bold text-[#0028b8] uppercase tracking-widest mb-1">Popular Searches</p>
                     <div className="space-y-0.5">
-                      <a href={`/sale/properties-for-sale-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Property in {cityName}</a>
-                      <a href={`/sale/properties-for-sale-in-${citySlug}?furnishingStatus=Fully-Furnished`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Gated Flats in {cityName}</a>
-                      <a href={`/sale/properties-for-sale-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">No Brokerage Flats</a>
-                      <a href={`/sale/properties-for-sale-in-${citySlug}?maxPrice=5000000`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Buy under 50 Lakhs</a>
-                      <a href={`/sale/properties-for-sale-in-${citySlug}?bhk=2`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">2 BHK Flats</a>
+                      <Link href={`/sale/properties-for-sale-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Property in {cityName}</Link>
+                      <Link href={`/sale/properties-for-sale-in-${citySlug}?furnishingStatus=Fully-Furnished`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Gated Flats in {cityName}</Link>
+                      <Link href={`/sale/flats-for-sale-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Flats in {cityName}</Link>
+                      <Link href={`/sale/properties-for-sale-in-${citySlug}?maxPrice=5000000`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Buy under 50 Lakhs</Link>
+                      <Link href={`/sale/2-bhk-flats-for-sale-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">2 BHK Flats</Link>
                     </div>
                   </div>
 
                   <div>
                     <p className="px-3 text-[10px] font-bold text-[#0028b8] uppercase tracking-widest mb-1">Property Type</p>
                     <div className="space-y-0.5">
-                      <a href={`/sale/properties-for-sale-in-${citySlug}?propertyType=Apartment`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Flats in {cityName}</a>
-                      <a href={`/sale/properties-for-sale-in-${citySlug}?propertyType=Builder%20Floor`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Builder Floors</a>
-                      <a href={`/sale/properties-for-sale-in-${citySlug}?propertyType=Plot`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Plots / Lands</a>
-                      <a href={`/sale/properties-for-sale-in-${citySlug}?propertyType=Villa`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Villas in {cityName}</a>
-                      <a href={`/sale/properties-for-sale-in-${citySlug}?propertyType=Independent%20House`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Houses in {cityName}</a>
-                      <a href={`/sale/properties-for-sale-in-${citySlug}?sectorType=Commercial&propertyType=Shop`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Commercial Shops</a>
-                      <a href={`/sale/properties-for-sale-in-${citySlug}?sectorType=Commercial&propertyType=Office%20Space`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Office Spaces</a>
+                      <Link href={`/sale/flats-for-sale-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Flats in {cityName}</Link>
+                      <Link href={`/sale/builder-floor-for-sale-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Builder Floors</Link>
+                      <Link href={`/sale/plot-for-sale-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Plots / Lands</Link>
+                      <Link href={`/sale/villa-for-sale-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Villas in {cityName}</Link>
+                      <Link href={`/sale/independent-house-for-sale-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Houses in {cityName}</Link>
+                      <Link href={`/sale/shop-for-sale-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Commercial Shops</Link>
+                      <Link href={`/sale/office-space-for-sale-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Office Spaces</Link>
                     </div>
                   </div>
 
                   <div>
                     <p className="px-3 text-[10px] font-bold text-[#0028b8] uppercase tracking-widest mb-1">By BHK</p>
                     <div className="space-y-0.5">
-                      <a href={`/sale/properties-for-sale-in-${citySlug}?bhk=1`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">1 BHK Flats for Sale</a>
-                      <a href={`/sale/properties-for-sale-in-${citySlug}?bhk=2`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">2 BHK Flats for Sale</a>
-                      <a href={`/sale/properties-for-sale-in-${citySlug}?bhk=3`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">3 BHK Flats for Sale</a>
-                      <a href={`/sale/properties-for-sale-in-${citySlug}?bhk=4`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">4 BHK Flats for Sale</a>
-                      <a href={`/sale/properties-for-sale-in-${citySlug}?bhk=5`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">5 BHK Flats for Sale</a>
+                      <Link href={`/sale/1-bhk-flats-for-sale-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">1 BHK Flats for Sale</Link>
+                      <Link href={`/sale/2-bhk-flats-for-sale-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">2 BHK Flats for Sale</Link>
+                      <Link href={`/sale/3-bhk-flats-for-sale-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">3 BHK Flats for Sale</Link>
+                      <Link href={`/sale/4-bhk-flats-for-sale-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">4 BHK Flats for Sale</Link>
+                      <Link href={`/sale/5-bhk-flats-for-sale-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">5 BHK Flats for Sale</Link>
                     </div>
                   </div>
                 </div>
@@ -441,35 +466,35 @@ export default function Navbar() {
                   <div>
                     <p className="px-3 text-[10px] font-bold text-[#0028b8] uppercase tracking-widest mb-1">Popular Searches</p>
                     <div className="space-y-0.5">
-                      <a href={`/rent/properties-for-rent-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Rentals in {cityName}</a>
-                      <a href={`/rent/properties-for-rent-in-${citySlug}?furnishingStatus=Fully-Furnished`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Furnished Flats for Rent</a>
-                      <a href={`/rent/properties-for-rent-in-${citySlug}?furnishingStatus=Fully-Furnished`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Gated Flats for Rent</a>
-                      <a href={`/rent/properties-for-rent-in-${citySlug}?bhk=2`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">2 BHK Flats for Rent</a>
+                      <Link href={`/rent/properties-for-rent-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Rentals in {cityName}</Link>
+                      <Link href={`/rent/properties-for-rent-in-${citySlug}?furnishingStatus=Fully-Furnished`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Furnished Flats for Rent</Link>
+                      <Link href={`/rent/flats-for-rent-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Flats for Rent in {cityName}</Link>
+                      <Link href={`/rent/2-bhk-flats-for-rent-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">2 BHK Flats for Rent</Link>
                     </div>
                   </div>
 
                   <div>
                     <p className="px-3 text-[10px] font-bold text-[#0028b8] uppercase tracking-widest mb-1">Property Type</p>
                     <div className="space-y-0.5">
-                      <a href={`/rent/properties-for-rent-in-${citySlug}?propertyType=Builder%20Floor`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Builder Floor for Rent</a>
-                      <a href={`/rent/properties-for-rent-in-${citySlug}?propertyType=Apartment`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Flats for Rent</a>
-                      <a href={`/rent/properties-for-rent-in-${citySlug}?propertyType=PG`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">PG in {cityName}</a>
-                      <a href={`/rent/properties-for-rent-in-${citySlug}?propertyType=Independent%20House`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Houses for Rent</a>
-                      <a href={`/rent/properties-for-rent-in-${citySlug}?propertyType=Villa`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Villa for Rent</a>
-                      <a href={`/rent/properties-for-rent-in-${citySlug}?sectorType=Commercial&propertyType=Office%20Space`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Office Space for Rent</a>
-                      <a href={`/rent/properties-for-rent-in-${citySlug}?sectorType=Commercial&propertyType=Shop`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Shop for Rent</a>
+                      <Link href={`/rent/builder-floor-for-rent-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Builder Floor for Rent</Link>
+                      <Link href={`/rent/flats-for-rent-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Flats for Rent</Link>
+                      <Link href={`/rent/pg-for-rent-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">PG in {cityName}</Link>
+                      <Link href={`/rent/independent-house-for-rent-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Houses for Rent</Link>
+                      <Link href={`/rent/villa-for-rent-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Villa for Rent</Link>
+                      <Link href={`/rent/office-space-for-rent-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Office Space for Rent</Link>
+                      <Link href={`/rent/shop-for-rent-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Shop for Rent</Link>
                     </div>
                   </div>
 
                   <div>
                     <p className="px-3 text-[10px] font-bold text-[#0028b8] uppercase tracking-widest mb-1">By BHK</p>
                     <div className="space-y-0.5">
-                      <a href={`/rent/properties-for-rent-in-${citySlug}?bhk=1`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">1 RK/1 BHK for Rent</a>
-                      <a href={`/rent/properties-for-rent-in-${citySlug}?bhk=2`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">2 BHK Flats for Rent</a>
-                      <a href={`/rent/properties-for-rent-in-${citySlug}?bhk=3`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">3 BHK Flats for Rent</a>
-                      <a href={`/rent/properties-for-rent-in-${citySlug}?bhk=4`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">4 BHK Flats for Rent</a>
-                      <a href={`/rent/properties-for-rent-in-${citySlug}?bhk=5`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">5 BHK Flats for Rent</a>
-                      <a href={`/rent/properties-for-rent-in-${citySlug}?bhk=Studio`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Studio Apartments</a>
+                      <Link href={`/rent/1-bhk-flats-for-rent-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">1 RK/1 BHK for Rent</Link>
+                      <Link href={`/rent/2-bhk-flats-for-rent-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">2 BHK Flats for Rent</Link>
+                      <Link href={`/rent/3-bhk-flats-for-rent-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">3 BHK Flats for Rent</Link>
+                      <Link href={`/rent/4-bhk-flats-for-rent-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">4 BHK Flats for Rent</Link>
+                      <Link href={`/rent/5-bhk-flats-for-rent-in-${citySlug}`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">5 BHK Flats for Rent</Link>
+                      <Link href={`/rent/flats-for-rent-in-${citySlug}?bhk=Studio`} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0028b8]">Studio Apartments</Link>
                     </div>
                   </div>
                 </div>
@@ -483,6 +508,16 @@ export default function Navbar() {
             >
               Services
             </Link>
+
+            {legalSupportEnabled && (
+              <Link
+                href="/legal-support"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block px-3 py-2.5 text-sm font-bold rounded-xl hover:bg-blue-50/40 hover:text-[#0028b8] text-slate-800"
+              >
+                Legal Support
+              </Link>
+            )}
 
             <Link
               href="/blogs"

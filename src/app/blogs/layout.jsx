@@ -1,7 +1,10 @@
 // app/blogs/layout.jsx
+import { absoluteUrl, SITE_LOGO, SITE_NAME } from "@/lib/seo";
+
+const blogsUrl = absoluteUrl("/blogs");
 
 export const metadata = {
-  title: "Real Estate & Architecture Blogs | Construction & Design Insights - Estind",
+  title: "Real Estate & Architecture Blogs | Construction & Design Insights",
   description:
     "Explore expert insights from Estind on real estate trends, architecture guidelines, interior design schemes, construction tips, and property innovations.",
   keywords: [
@@ -13,13 +16,13 @@ export const metadata = {
     "Property Investment Articles"
   ],
   alternates: {
-    canonical: "https://www.estind.com/blogs",
+    canonical: "/blogs",
   },
   openGraph: {
-    title: "Real Estate & Architecture Blogs - Estind",
+    title: "Real Estate & Architecture Blogs | Estind",
     description:
       "Stay updated with the latest trends in luxury properties, custom architecture, interior design, and Noida real estate markets.",
-    url: "https://www.estind.com/blogs",
+    url: blogsUrl,
     type: "website",
   },
   twitter: {
@@ -41,15 +44,15 @@ export default function Layout({ children }) {
             "@context": "https://schema.org",
             "@type": "Blog",
             name: "Estind Blog",
-            url: "https://www.estind.com/blogs",
+            url: blogsUrl,
             description:
               "Real estate, architecture designs, construction, and property insights by Estind.",
             publisher: {
               "@type": "Organization",
-              name: "Estind",
+              name: SITE_NAME,
               logo: {
                 "@type": "ImageObject",
-                url: "https://www.estind.com/logo.png"
+                url: SITE_LOGO
               }
             }
           }),

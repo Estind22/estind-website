@@ -312,7 +312,7 @@ export default function PostPropertyPage() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#f8fafc] text-slate-800 flex flex-col items-center justify-center gap-3">
+      <div className="min-h-screen bg-transparent text-slate-800 flex flex-col items-center justify-center gap-3">
         <div className="w-10 h-10 border-4 border-blue-100 border-t-[#0028b8] rounded-full animate-spin" />
         <div className="text-sm font-semibold text-slate-500">Loading authorization profile...</div>
       </div>
@@ -321,7 +321,7 @@ export default function PostPropertyPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#edf2fa] via-[#f1f5f9] to-[#e6eef9] flex items-center justify-center px-4">
+      <div className="min-h-screen bg-transparent flex items-center justify-center px-4">
         <div className="max-w-md w-full bg-white border border-slate-200 rounded-3xl p-8 text-center shadow-xl">
           <CheckCircleOutlineIcon className="text-[#0028b8] text-6xl mb-4" />
           <h2 className="text-2xl font-extrabold text-slate-900 mb-2">Submitted Successfully!</h2>
@@ -342,7 +342,7 @@ export default function PostPropertyPage() {
   const propertyTypes = formData.sectorType === "Residential" ? RESIDENTIAL_TYPES : COMMERCIAL_TYPES;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#edf2fa] via-[#f1f5f9] to-[#e6eef9] text-slate-900 py-10 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-transparent text-slate-900 py-10 px-4 sm:px-6 lg:px-8">
       <div className="w-full lg:w-[85%] mx-auto">
         {/* Back navigation */}
         <button
