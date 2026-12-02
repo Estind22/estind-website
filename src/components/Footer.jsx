@@ -152,9 +152,9 @@ export default function Footer() {
               <div className="flex flex-wrap items-center gap-3">
                 <Link
                   href="/"
-                  className="inline-flex items-center bg-white px-4 py-2 rounded-xl shadow-sm hover:opacity-95 transition"
+                  className="inline-flex items-center hover:opacity-90 transition"
                 >
-                  <img src="/logo.png" alt="Estind Logo" className="h-10 sm:h-11 w-auto" />
+                  <img src="/logo.png" alt="Estind Logo" className="h-10 sm:h-11 w-auto brightness-0 invert" />
                 </Link>
               </div>
 
