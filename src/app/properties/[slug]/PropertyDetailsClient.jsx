@@ -339,6 +339,12 @@ export default function PropertyDetailsClient({
                     <span><strong className="text-slate-900">{property.bathrooms}</strong> Baths</span>
                   </span>
                 )}
+                {property.balconies !== null && property.balconies !== undefined && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="text-slate-300 mx-3">/</span>
+                    <span><strong className="text-slate-900">{property.balconies}</strong> {Number(property.balconies) === 1 ? "Balcony" : "Balconies"}</span>
+                  </span>
+                )}
                 {property.areaValue && (
                   <span className="inline-flex items-center gap-1.5">
                     <span className="text-slate-300 mx-3">/</span>
@@ -483,6 +489,36 @@ export default function PropertyDetailsClient({
                       <div>
                         <span className="text-[11px] text-slate-400 block font-bold uppercase tracking-wider">Floor</span>
                         <span className="font-bold text-slate-900 block mt-0.5">{property.floor}</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {property.bathrooms !== null && property.bathrooms !== undefined && (
+                    <div className="flex items-start gap-2.5">
+                      <CheckCircleIcon sx={{ fontSize: 18 }} className="text-[#0028b8] mt-0.5 shrink-0" />
+                      <div>
+                        <span className="text-[11px] text-slate-400 block font-bold uppercase tracking-wider">Bathrooms</span>
+                        <span className="font-bold text-slate-900 block mt-0.5">{property.bathrooms}</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {property.balconies !== null && property.balconies !== undefined && (
+                    <div className="flex items-start gap-2.5">
+                      <CheckCircleIcon sx={{ fontSize: 18 }} className="text-[#0028b8] mt-0.5 shrink-0" />
+                      <div>
+                        <span className="text-[11px] text-slate-400 block font-bold uppercase tracking-wider">Balconies</span>
+                        <span className="font-bold text-slate-900 block mt-0.5">{property.balconies}</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {property.parking !== null && property.parking !== undefined && Number(property.parking) > 0 && (
+                    <div className="flex items-start gap-2.5">
+                      <CheckCircleIcon sx={{ fontSize: 18 }} className="text-[#0028b8] mt-0.5 shrink-0" />
+                      <div>
+                        <span className="text-[11px] text-slate-400 block font-bold uppercase tracking-wider">Parking</span>
+                        <span className="font-bold text-slate-900 block mt-0.5">{property.parking}</span>
                       </div>
                     </div>
                   )}

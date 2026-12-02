@@ -220,8 +220,8 @@ export default function HomeClient({
                       transition={{ duration: 0.35, delay: Math.min(idx * 0.05, 0.25) }}
                       onClick={() => handleCityClick(city)}
                       className={`relative aspect-square rounded-2xl overflow-hidden text-left transition-all duration-300 cursor-pointer group ${isActive
-                          ? "ring-2 ring-amber-300 ring-offset-2 ring-offset-[#071642] shadow-xl shadow-black/40"
-                          : "border border-white/15 hover:border-amber-300/60 shadow-lg shadow-black/25"
+                        ? "ring-2 ring-amber-300 ring-offset-2 ring-offset-[#071642] shadow-xl shadow-black/40"
+                        : "border border-white/15 hover:border-amber-300/60 shadow-lg shadow-black/25"
                         }`}
                     >
                       <img
