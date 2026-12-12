@@ -296,11 +296,10 @@ export default function PropertyDetailsClient({
                   key={tab.id}
                   type="button"
                   onClick={() => scrollToSection(tab.id)}
-                  className={`pb-3 text-xs font-bold tracking-wider whitespace-nowrap border-b-2 transition cursor-pointer ${
-                    activeSectionTab === tab.id
-                      ? "border-[#0028b8] text-[#0028b8]"
-                      : "border-transparent text-slate-500 hover:text-slate-900"
-                  }`}
+                  className={`pb-3 text-xs font-bold tracking-wider whitespace-nowrap border-b-2 transition cursor-pointer ${activeSectionTab === tab.id
+                    ? "border-[#0028b8] text-[#0028b8]"
+                    : "border-transparent text-slate-500 hover:text-slate-900"
+                    }`}
                 >
                   {tab.label}
                 </button>
@@ -551,7 +550,7 @@ export default function PropertyDetailsClient({
               </div>
 
               {/* Promise Box */}
-              <div className="bg-[#f8fafc] border border-slate-200/80 rounded-xl p-4 space-y-2">
+              {/*  <div className="bg-[#f8fafc] border border-slate-200/80 rounded-xl p-4 space-y-2">
                 <p className="text-xs font-bold text-slate-900">Why book with Estind</p>
                 <ul className="space-y-1.5 text-xs text-slate-600">
                   <li className="flex items-center gap-2">
@@ -567,28 +566,28 @@ export default function PropertyDetailsClient({
                     <span>Instant pre-booking &amp; site visits</span>
                   </li>
                 </ul>
-              </div>
+              </div>*/}
 
-              <div className="divide-y divide-slate-100 text-sm">
+              {/*   <div className="divide-y divide-slate-100 text-sm">
                 <div className="py-2.5 flex justify-between">
                   <span className="text-slate-500">Area</span>
                   <span className="font-bold text-slate-900">{property.areaValue} {property.areaUnit}</span>
                 </div>
-                {property.facing && (
+                {/*  {property.facing && (
                   <div className="py-2.5 flex justify-between">
                     <span className="text-slate-500">Facing</span>
                     <span className="font-bold text-slate-900">{property.facing}</span>
                   </div>
-                )}
-                <div className="py-2.5 flex justify-between">
+                )}*/}
+              {/*  <div className="py-2.5 flex justify-between">
                   <span className="text-slate-500">Status</span>
                   <span className="font-bold text-emerald-600">{property.bookingStatus || "Available"}</span>
                 </div>
                 <div className="py-2.5 flex justify-between">
                   <span className="text-slate-500">Updated</span>
                   <span className="text-slate-600 text-xs mt-0.5">{getRelativeTimeStr(property.createdAt)}</span>
-                </div>
               </div>
+                </div>*/}
 
               {/* Action Buttons */}
               <div className="pt-1 flex flex-col gap-2.5">
@@ -611,22 +610,23 @@ export default function PropertyDetailsClient({
                     )}
                   </button>
                 )}
+                <div className="grid grid-cols-1 sm:grid-cols-2">
+                  <button
+                    onClick={() => handleActionClick("Enquiry")}
+                    className="w-full py-3 border border-slate-200 hover:border-[#0028b8] text-slate-800 hover:text-[#0028b8] text-sm font-bold rounded-xl hover:bg-blue-50/30 transition cursor-pointer flex items-center justify-center gap-2"
+                  >
+                    <WhatsAppIcon sx={{ fontSize: 18 }} className="text-emerald-600" />
+                    <span>Enquire Now</span>
+                  </button>
 
-                <button
-                  onClick={() => handleActionClick("Enquiry")}
-                  className="w-full py-3 border border-slate-200 hover:border-[#0028b8] text-slate-800 hover:text-[#0028b8] text-sm font-bold rounded-xl hover:bg-blue-50/30 transition cursor-pointer flex items-center justify-center gap-2"
-                >
-                  <WhatsAppIcon sx={{ fontSize: 18 }} className="text-emerald-600" />
-                  <span>Enquire Now</span>
-                </button>
-
-                <button
-                  onClick={() => handleActionClick("Call Request")}
-                  className="w-full py-3 bg-blue-50 hover:bg-blue-100 text-[#0028b8] text-sm font-bold rounded-xl transition cursor-pointer flex items-center justify-center gap-2"
-                >
-                  <PhoneInTalkOutlinedIcon sx={{ fontSize: 17 }} />
-                  <span>Request a Call</span>
-                </button>
+                  <button
+                    onClick={() => handleActionClick("Call Request")}
+                    className="w-full py-3 bg-blue-50 hover:bg-blue-100 text-[#0028b8] text-sm font-bold rounded-xl transition cursor-pointer flex items-center justify-center gap-2"
+                  >
+                    <PhoneInTalkOutlinedIcon sx={{ fontSize: 17 }} />
+                    <span>Request a Call</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -760,9 +760,8 @@ export default function PropertyDetailsClient({
                 <button
                   key={idx}
                   onClick={() => setActiveImageIndex(idx)}
-                  className={`w-20 h-14 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer ${
-                    idx === activeImageIndex ? "border-white scale-105" : "border-transparent opacity-60 hover:opacity-100"
-                  }`}
+                  className={`w-20 h-14 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer ${idx === activeImageIndex ? "border-white scale-105" : "border-transparent opacity-60 hover:opacity-100"
+                    }`}
                 >
                   <img src={img} alt={`Photo ${idx + 1}`} className="w-full h-full object-cover" />
                 </button>

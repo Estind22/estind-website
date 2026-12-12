@@ -52,6 +52,8 @@ export default function PostPropertyPage() {
   const [cities, setCities] = useState([]);
   const [localities, setLocalities] = useState([]);
   const [loadingLocalities, setLoadingLocalities] = useState(false);
+  const [projects, setProjects] = useState([]);
+  const [loadingProjects, setLoadingProjects] = useState(false);
   const [postingCharge, setPostingCharge] = useState(0);
 
   // Fetch Posting Charge
@@ -81,8 +83,16 @@ export default function PostPropertyPage() {
     deposit: "",
     city: "",
     locality: "",
+    project: "",
+    requestedProject: {
+      name: "",
+      developer: "",
+      constructionStatus: "Ready to Move",
+      description: "",
+    },
     bhk: "",
     bathrooms: "",
+    balconies: "",
     floor: "",
     furnishingStatus: "Semi-Furnished",
     areaValue: "",
@@ -118,28 +128,68 @@ export default function PostPropertyPage() {
     fetchCities();
   }, []);
 
-  // Fetch Localities when City changes
+  // Fetch Localities & Projects when City changes
   useEffect(() => {
     if (!formData.city) {
       setLocalities([]);
+      setProjects([]);
       return;
     }
-    const fetchLocalities = async () => {
+    const fetchCityDependencies = async () => {
       setLoadingLocalities(true);
+      setLoadingProjects(true);
       try {
-        const res = await apiClient.get("/localities", {
-          params: { city: formData.city, limit: 100 }
-        });
-        const locs = res.data?.data?.localities || res.data?.data || [];
+        const [locRes, projRes] = await Promise.all([
+          apiClient.get("/localities", { params: { city: formData.city, limit: 100 } }),
+          apiClient.get("/projects", { params: { city: formData.city, active: "true", limit: 100 } }),
+        ]);
+        const locs = locRes.data?.data?.localities || locRes.data?.data || [];
+        const projs = projRes.data?.data?.projects || projRes.data?.data || [];
         setLocalities(locs);
+        setProjects(Array.isArray(projs) ? projs : []);
       } catch (err) {
-        console.error("Error fetching localities:", err);
+        console.error("Error fetching city localities/projects:", err);
       } finally {
         setLoadingLocalities(false);
+        setLoadingProjects(false);
       }
     };
-    fetchLocalities();
+    fetchCityDependencies();
   }, [formData.city]);
+
+  const selectedProjectObj =
+    formData.project && formData.project !== "__NEW__"
+      ? projects.find((p) => p._id === formData.project) || null
+      : null;
+  const projectConfigurations = selectedProjectObj?.configurations || [];
+  const selectedConfig =
+    projectConfigurations.find((c) => Number(c.bhk) === Number(formData.bhk)) || null;
+
+  const applyProjectSizePreset = (sz, bhkOverride = null) => {
+    if (!sz) return;
+    setFormData((prev) => ({
+      ...prev,
+      ...(bhkOverride !== null ? { bhk: String(bhkOverride) } : {}),
+      areaValue: sz.areaValue ?? prev.areaValue,
+      areaUnit: sz.areaUnit || prev.areaUnit || "Sq-Ft",
+      ...(sz.price > 0 ? { price: String(sz.price) } : {}),
+      ...(sz.tokenAmount > 0 ? { tokenAmount: String(sz.tokenAmount) } : {}),
+      ...(sz.bathrooms !== null && sz.bathrooms !== undefined && sz.bathrooms !== ""
+        ? { bathrooms: String(sz.bathrooms) }
+        : {}),
+      ...(sz.balconies !== null && sz.balconies !== undefined && sz.balconies !== ""
+        ? { balconies: String(sz.balconies) }
+        : {}),
+      ...(sz.floor !== null && sz.floor !== undefined && sz.floor !== ""
+        ? { floor: String(sz.floor) }
+        : {}),
+      ...(sz.furnishingStatus ? { furnishingStatus: sz.furnishingStatus } : {}),
+      ...(sz.facing ? { facing: sz.facing } : {}),
+      ...(sz.parking !== null && sz.parking !== undefined && sz.parking !== ""
+        ? { parking: String(sz.parking) }
+        : {}),
+    }));
+  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -148,6 +198,10 @@ export default function PostPropertyPage() {
       // Reset property type if sector classification changes
       if (name === "sectorType") {
         updated.propertyType = value === "Residential" ? "Apartment" : "Office Space";
+      }
+      if (name === "city") {
+        updated.locality = "";
+        updated.project = "";
       }
       return updated;
     });
@@ -204,6 +258,9 @@ export default function PostPropertyPage() {
     } else if (step === 2) {
       if (!formData.city) return setError("City is required");
       if (!formData.locality) return setError("Locality is required");
+      if (formData.project === "__NEW__" && !formData.requestedProject.name.trim()) {
+        return setError("Please enter the new project name");
+      }
       if (!formData.areaValue || formData.areaValue <= 0) return setError("Please enter a valid area dimensions");
     }
     setError("");
@@ -247,12 +304,18 @@ export default function PostPropertyPage() {
 
     const payload = {
       ...formData,
+      project: formData.project && formData.project !== "__NEW__" ? formData.project : null,
+      requestedProject:
+        formData.project === "__NEW__" && formData.requestedProject?.name?.trim()
+          ? formData.requestedProject
+          : null,
       price: Number(formData.price),
       tokenAmount: formData.tokenAmount ? Number(formData.tokenAmount) : 0,
       areaValue: Number(formData.areaValue),
       bhk: formData.bhk ? Number(formData.bhk) : null,
-      bathrooms: formData.bathrooms ? Number(formData.bathrooms) : null,
-      floor: formData.floor ? Number(formData.floor) : null,
+      bathrooms: formData.bathrooms !== "" ? Number(formData.bathrooms) : null,
+      balconies: formData.balconies !== "" ? Number(formData.balconies) : null,
+      floor: formData.floor !== "" ? Number(formData.floor) : null,
       parking: formData.parking ? Number(formData.parking) : 0
     };
 
@@ -600,6 +663,196 @@ export default function PostPropertyPage() {
                     </div>
                   </div>
 
+                  {/* Associated Project Dropdown + Configurations + Request New Project */}
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                        Associated Project (Optional)
+                      </label>
+                      <select
+                        name="project"
+                        value={formData.project}
+                        onChange={handleInputChange}
+                        disabled={!formData.city || loadingProjects}
+                        className="w-full bg-[#f8fafc] border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-[#0028b8] transition disabled:opacity-50"
+                      >
+                        <option value="">
+                          {loadingProjects ? "Loading projects..." : "-- Independent / No Project --"}
+                        </option>
+                        {projects.map((p) => (
+                          <option key={p._id} value={p._id}>
+                            {p.name}{p.developer ? ` (${p.developer})` : ""}
+                          </option>
+                        ))}
+                        <option value="__NEW__">+ Project not listed? Add New Project Details</option>
+                      </select>
+                    </div>
+
+                    {/* Project Configurations (BHK & Sizes Autofill) */}
+                    {selectedProjectObj && projectConfigurations.length > 0 && (
+                      <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80 space-y-3">
+                        <div>
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-[#0028b8] block mb-2">
+                            Available Units in {selectedProjectObj.name} — Select BHK &amp; Size
+                          </span>
+                          <div className="flex flex-wrap gap-2">
+                            {projectConfigurations.map((cfg, idx) => {
+                              const isSel = Number(formData.bhk) === Number(cfg.bhk);
+                              return (
+                                <button
+                                  key={`${cfg.bhk}-${idx}`}
+                                  type="button"
+                                  onClick={() => {
+                                    if (cfg.sizes?.length === 1) {
+                                      applyProjectSizePreset(cfg.sizes[0], cfg.bhk);
+                                    } else {
+                                      setFormData((prev) => ({ ...prev, bhk: String(cfg.bhk) }));
+                                    }
+                                  }}
+                                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${
+                                    isSel
+                                      ? "bg-[#0028b8] text-white border-[#0028b8]"
+                                      : "bg-white text-slate-700 border-slate-200 hover:border-[#0028b8]"
+                                  }`}
+                                >
+                                  {cfg.bhk} BHK
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        {selectedConfig?.sizes?.length > 0 && (
+                          <div>
+                            <span className="text-[11px] font-semibold text-slate-600 block mb-2">
+                              Available Sizes for {selectedConfig.bhk} BHK (auto-fills specs &amp; price):
+                            </span>
+                            <div className="flex flex-wrap gap-2">
+                              {selectedConfig.sizes.map((sz, sIdx) => {
+                                const isSelSize =
+                                  Number(formData.areaValue) === Number(sz.areaValue) &&
+                                  (formData.areaUnit || "Sq-Ft") === (sz.areaUnit || "Sq-Ft");
+                                return (
+                                  <button
+                                    key={`${sz.areaValue}-${sz.areaUnit}-${sIdx}`}
+                                    type="button"
+                                    onClick={() => applyProjectSizePreset(sz)}
+                                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${
+                                      isSelSize
+                                        ? "bg-slate-900 text-white border-slate-900"
+                                        : "bg-white text-slate-700 border-slate-200 hover:border-[#0028b8]"
+                                    }`}
+                                  >
+                                    {sz.areaValue} {sz.areaUnit || "Sq-Ft"}
+                                    {sz.price > 0 ? ` · ₹${Number(sz.price).toLocaleString("en-IN")}` : ""}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* New Project Request Form */}
+                    {formData.project === "__NEW__" && (
+                      <div className="p-5 rounded-2xl bg-[#f8fafc] border border-blue-200 space-y-4">
+                        <div>
+                          <span className="text-xs font-extrabold uppercase tracking-wider text-[#0028b8]">
+                            New Project Details
+                          </span>
+                          <p className="text-xs text-slate-500 mt-0.5">
+                            Admin approval par yeh project bhi create ho jayega aur aapki property usse link ho jayegi.
+                          </p>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div>
+                            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                              Project Name *
+                            </label>
+                            <input
+                              type="text"
+                              placeholder="e.g. Gaur City 2"
+                              value={formData.requestedProject.name}
+                              onChange={(e) =>
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  requestedProject: { ...prev.requestedProject, name: e.target.value },
+                                }))
+                              }
+                              className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-[#0028b8]"
+                              required
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                              Builder / Developer
+                            </label>
+                            <input
+                              type="text"
+                              placeholder="e.g. Gaurs Group"
+                              value={formData.requestedProject.developer}
+                              onChange={(e) =>
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  requestedProject: { ...prev.requestedProject, developer: e.target.value },
+                                }))
+                              }
+                              className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-[#0028b8]"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div>
+                            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                              Construction Status
+                            </label>
+                            <select
+                              value={formData.requestedProject.constructionStatus}
+                              onChange={(e) =>
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  requestedProject: {
+                                    ...prev.requestedProject,
+                                    constructionStatus: e.target.value,
+                                  },
+                                }))
+                              }
+                              className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:border-[#0028b8]"
+                            >
+                              <option value="Ready to Move">Ready to Move</option>
+                              <option value="Under Construction">Under Construction</option>
+                            </select>
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                              Project Note (Optional)
+                            </label>
+                            <input
+                              type="text"
+                              placeholder="Short overview or landmark"
+                              value={formData.requestedProject.description}
+                              onChange={(e) =>
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  requestedProject: {
+                                    ...prev.requestedProject,
+                                    description: e.target.value,
+                                  },
+                                }))
+                              }
+                              className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-[#0028b8]"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div>
                       <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
@@ -666,6 +919,20 @@ export default function PostPropertyPage() {
                         name="bathrooms"
                         placeholder="e.g. 2"
                         value={formData.bathrooms}
+                        onChange={handleInputChange}
+                        className="w-full bg-[#f8fafc] border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-[#0028b8] transition"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                        Balconies
+                      </label>
+                      <input
+                        type="number"
+                        name="balconies"
+                        placeholder="e.g. 2"
+                        value={formData.balconies}
                         onChange={handleInputChange}
                         className="w-full bg-[#f8fafc] border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-[#0028b8] transition"
                       />
