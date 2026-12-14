@@ -233,12 +233,12 @@ export default function Navbar() {
 
             {/* Right Side: Post Property, Contact, Cart & Profile */}
             <div className="hidden lg:flex items-center gap-4">
-              <Link
+              {/* <Link
                 href="/contact"
                 className="px-4.5 py-2.5 rounded-full bg-white hover:bg-slate-50 text-[15px] font-semibold border border-slate-200 text-slate-700 hover:text-[#0028b8] transition-all shadow-xs"
               >
                 Contact
-              </Link>
+              </Link> */}
 
               <button
                 onClick={() => {

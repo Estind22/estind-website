@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useAuth } from "@/components/AuthContext";
+import { useLocation } from "@/components/LocationContext";
 import apiClient from "@/lib/api";
 import { useRouter } from "next/navigation";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -44,6 +45,7 @@ const AMENITIES_OPTIONS = [
 export default function PostPropertyPage() {
   const router = useRouter();
   const { customer, loading: authLoading, setShowLoginModal } = useAuth();
+  const { selectedCity } = useLocation();
 
   // Step states
   const [step, setStep] = useState(1); // 1: Basic & Type, 2: Location & Area, 3: Specs & Amenities, 4: Images & Submit
@@ -115,6 +117,13 @@ export default function PostPropertyPage() {
     }
   }, [customer, authLoading]);
 
+  // Pre-select city from Navbar LocationContext when available
+  useEffect(() => {
+    if (selectedCity?._id && !formData.city) {
+      setFormData((prev) => ({ ...prev, city: selectedCity._id }));
+    }
+  }, [selectedCity?._id, formData.city]);
+
   // Fetch Cities
   useEffect(() => {
     const fetchCities = async () => {
@@ -172,8 +181,6 @@ export default function PostPropertyPage() {
       ...(bhkOverride !== null ? { bhk: String(bhkOverride) } : {}),
       areaValue: sz.areaValue ?? prev.areaValue,
       areaUnit: sz.areaUnit || prev.areaUnit || "Sq-Ft",
-      ...(sz.price > 0 ? { price: String(sz.price) } : {}),
-      ...(sz.tokenAmount > 0 ? { tokenAmount: String(sz.tokenAmount) } : {}),
       ...(sz.bathrooms !== null && sz.bathrooms !== undefined && sz.bathrooms !== ""
         ? { bathrooms: String(sz.bathrooms) }
         : {}),
@@ -190,6 +197,16 @@ export default function PostPropertyPage() {
         : {}),
     }));
   };
+
+  // Sync fixed amenities from selected project
+  useEffect(() => {
+    if (selectedProjectObj && Array.isArray(selectedProjectObj.amenities)) {
+      setFormData((prev) => ({
+        ...prev,
+        amenities: selectedProjectObj.amenities,
+      }));
+    }
+  }, [selectedProjectObj?._id]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -725,7 +742,7 @@ export default function PostPropertyPage() {
                         {selectedConfig?.sizes?.length > 0 && (
                           <div>
                             <span className="text-[11px] font-semibold text-slate-600 block mb-2">
-                              Available Sizes for {selectedConfig.bhk} BHK (auto-fills specs &amp; price):
+                              Available Sizes for {selectedConfig.bhk} BHK (auto-fills specs):
                             </span>
                             <div className="flex flex-wrap gap-2">
                               {selectedConfig.sizes.map((sz, sIdx) => {
@@ -744,7 +761,6 @@ export default function PostPropertyPage() {
                                     }`}
                                   >
                                     {sz.areaValue} {sz.areaUnit || "Sq-Ft"}
-                                    {sz.price > 0 ? ` · ₹${Number(sz.price).toLocaleString("en-IN")}` : ""}
                                   </button>
                                 );
                               })}
@@ -1016,24 +1032,50 @@ export default function PostPropertyPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">
-                      Amenities &amp; Features
-                    </label>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                      {AMENITIES_OPTIONS.map((a) => (
-                        <button
-                          key={a}
-                          type="button"
-                          onClick={() => handleAmenityToggle(a)}
-                          className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition text-left duration-150 cursor-pointer ${formData.amenities.includes(a)
-                              ? "bg-blue-50 border-[#0028b8] text-[#0028b8]"
-                              : "bg-[#f8fafc] border-slate-200 text-slate-600 hover:border-slate-300"
-                            }`}
-                        >
-                          {formData.amenities.includes(a) ? `✓ ${a}` : a}
-                        </button>
-                      ))}
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                      <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider">
+                        Amenities &amp; Features
+                      </label>
+                      {selectedProjectObj && (
+                        <span className="text-[11px] font-semibold text-[#0028b8] bg-blue-50 px-2.5 py-0.5 rounded-full">
+                          Fixed by {selectedProjectObj.name}
+                        </span>
+                      )}
                     </div>
+                    {selectedProjectObj ? (
+                      formData.amenities.length > 0 ? (
+                        <div className="flex flex-wrap gap-2">
+                          {formData.amenities.map((a) => (
+                            <span
+                              key={a}
+                              className="px-3.5 py-2 rounded-xl border bg-blue-50 border-[#0028b8]/40 text-[#0028b8] text-xs font-semibold"
+                            >
+                              ✓ {a}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-xs text-slate-500 italic">
+                          No amenities configured for this project.
+                        </p>
+                      )
+                    ) : (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        {AMENITIES_OPTIONS.map((a) => (
+                          <button
+                            key={a}
+                            type="button"
+                            onClick={() => handleAmenityToggle(a)}
+                            className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition text-left duration-150 cursor-pointer ${formData.amenities.includes(a)
+                                ? "bg-blue-50 border-[#0028b8] text-[#0028b8]"
+                                : "bg-[#f8fafc] border-slate-200 text-slate-600 hover:border-slate-300"
+                              }`}
+                          >
+                            {formData.amenities.includes(a) ? `✓ ${a}` : a}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
