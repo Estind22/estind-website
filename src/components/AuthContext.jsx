@@ -19,6 +19,15 @@ export function AuthProvider({ children }) {
   const [modalError, setModalError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [isNewUser, setIsNewUser] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setResendCooldown((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
 
   // Load customer profile on startup if token exists
   useEffect(() => {
@@ -69,6 +78,7 @@ export function AuthProvider({ children }) {
         name: isNewUser ? name.trim() : undefined,
       });
       setStep(2);
+      setResendCooldown(30);
     } catch (err) {
       const errMsg = err.response?.data?.message || "";
       if (errMsg.includes("name is required")) {
@@ -118,6 +128,23 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const handleResendOtp = async () => {
+    if (resendCooldown > 0 || submitting) return;
+    setModalError("");
+    setSubmitting(true);
+    try {
+      await apiClient.post(API_ROUTES.CUSTOMER_OTP_REQUEST, {
+        phone: phone.trim(),
+        name: isNewUser ? name.trim() : undefined,
+      });
+      setResendCooldown(30);
+    } catch (err) {
+      setModalError(err.response?.data?.message || "Failed to resend OTP. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const resetModalState = () => {
     setPhone("");
     setName("");
@@ -125,6 +152,7 @@ export function AuthProvider({ children }) {
     setStep(1);
     setModalError("");
     setIsNewUser(false);
+    setResendCooldown(0);
   };
 
   const closeLoginModal = () => {
@@ -231,11 +259,21 @@ export function AuthProvider({ children }) {
                     type="text"
                     required
                     maxLength={6}
-                    placeholder="e.g. 000000"
+                    placeholder="••••••"
                     value={otp}
                     onChange={(e) => setOtp(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl border border-zinc-200 tracking-[0.4em] text-center font-mono font-bold focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent text-lg transition"
                   />
+                  <div className="mt-2 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={handleResendOtp}
+                      disabled={resendCooldown > 0 || submitting}
+                      className="text-xs font-semibold text-zinc-600 hover:text-black disabled:text-zinc-400 disabled:cursor-not-allowed transition"
+                    >
+                      {resendCooldown > 0 ? `Resend OTP in ${resendCooldown}s` : "Resend OTP"}
+                    </button>
+                  </div>
                 </div>
 
                 <div className="flex gap-2">
