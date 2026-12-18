@@ -93,7 +93,8 @@ export default function AboutPage() {
                 Where Nature Meets <span className="text-[#0028b8]">Bespoke Architecture</span>
               </h2>
               <p className="text-slate-600 leading-relaxed text-base">
-                Founded with a visionary commitment to thoughtful urban living, Estind has grown into {cityName}’s trusted destination for verified properties and reliable home services.
+                Founded with a visionary commitment to thoughtful urban living and powered by{" "}
+                <span className="font-semibold text-slate-900">EcoVillage Management LLP</span>, Estind has grown into {cityName}’s trusted destination for verified properties and reliable home services.
               </p>
               <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
                 Every project and property we curate reflects quality engineering, transparent pricing, and long-term comfort—backed by end-to-end home care so your space always feels like home.

@@ -8,7 +8,8 @@ import apiClient from "@/lib/api";
 import {
   Email as EmailIcon,
   Phone as PhoneIcon,
-  LocationOn as LocationOnIcon
+  LocationOn as LocationOnIcon,
+  Business as BusinessIcon
 } from "@mui/icons-material";
 
 export default function ContactPage() {
@@ -195,6 +196,20 @@ export default function ContactPage() {
                     </span>
                   </div>
                 </a>
+
+                {/* Legal Trade Name Card */}
+                <div className="flex items-start gap-4 p-5 bg-white border border-slate-200/80 rounded-2xl shadow-xs">
+                  <div className="p-3 bg-blue-50 text-[#0028b8] rounded-xl shrink-0">
+                    <BusinessIcon />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-slate-900 text-sm">Legal Trade Name</h4>
+                    <p className="text-xs text-slate-500 mt-0.5">Registered parent entity</p>
+                    <p className="text-slate-800 font-bold text-sm mt-1.5">
+                      EcoVillage Management LLP (Parent)
+                    </p>
+                  </div>
+                </div>
 
                 {/* Address Card */}
                 <div className="flex items-start gap-4 p-5 bg-white border border-slate-200/80 rounded-2xl shadow-xs">

@@ -314,9 +314,12 @@ export default function Footer() {
           </div>
 
           {/* Bottom Copyright & Credit Strip */}
-          <div className="mt-6 pt-3 border-t border-white/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] font-medium text-blue-100/90">
+          <div className="mt-6 pt-3 border-t border-white/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] font-medium text-blue-100/90 text-center sm:text-left">
             <p>
               © {new Date().getFullYear()} {details?.name || "Estind"}. All rights reserved.
+            </p>
+            <p className="text-blue-100/95">
+              Powered by <span className="font-bold text-white">EcoVillage Management LLP</span>
             </p>
             <p className="text-blue-100/80">
               Designed and developed by{" "}
