@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import apiClient from "@/lib/api";
 
-export default function EnquiryModal({ open, onClose, propertyId, enquiryType = "Enquiry", onSuccess }) {
+export default function EnquiryModal({ open, onClose, propertyId, projectId, enquiryType = "Enquiry", onSuccess }) {
   const [urgency, setUrgency] = useState("Immediate");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -17,12 +17,14 @@ export default function EnquiryModal({ open, onClose, propertyId, enquiryType = 
     setSubmitting(true);
     setError(null);
     try {
-      const res = await apiClient.post("/enquiries", {
-        propertyId,
+      const payload = {
         urgency,
         enquiryType,
-        notes
-      });
+        notes,
+      };
+      if (propertyId) payload.propertyId = propertyId;
+      if (projectId) payload.projectId = projectId;
+      const res = await apiClient.post("/enquiries", payload);
       setSuccess(true);
       if (onSuccess) {
         onSuccess(res.data?.data || res.data);
@@ -68,7 +70,7 @@ export default function EnquiryModal({ open, onClose, propertyId, enquiryType = 
             <div className="flex justify-between items-start mb-6">
               <div>
                 <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#0028b8] bg-blue-50 px-2.5 py-0.5 rounded-full mb-2">
-                  {enquiryType === "Call Request" ? "Callback" : "Property Enquiry"}
+                  {enquiryType === "Call Request" ? "Callback" : projectId && !propertyId ? "Project Enquiry" : "Property Enquiry"}
                 </span>
                 <h3 className="text-xl font-extrabold text-slate-900">
                   {enquiryType === "Call Request" ? "Request a Call" : "Submit Enquiry"}

@@ -121,16 +121,21 @@ export default function Footer() {
 
       {/* 2. LOWER WIDER COBALT FOOTER BOX (Compact Company Details & Links + Giant Estind Wordmark) */}
       <div className="relative z-20 w-full overflow-hidden bg-gradient-to-br from-[#0e44f5] via-[#0028b8] to-[#00145c] text-white shadow-2xl shadow-blue-950/20">
-        {/* Subtle Architectural Grid Overlay */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-45"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)",
-            backgroundSize: "48px 48px",
-          }}
-        />
         <div className="pointer-events-none absolute -top-24 right-0 w-[380px] h-[380px] rounded-full bg-sky-400/15 blur-3xl" />
+
+        {/* Hero Pattern & 3D Skyline SVGs (bottom-touched) */}
+        <img
+          src="/hero-pattern.svg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-[0.12]"
+        />
+        <img
+          src="/hero-skyline.svg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 w-full h-auto max-h-[340px] object-contain object-bottom opacity-[0.30]"
+        />
 
         <div className="relative z-10 max-w-[1600px] mx-auto px-6 sm:px-10 lg:px-16 pt-10 pb-5">
           {/* Compact Upper Row: Logo + Company Details + Basic Links */}
@@ -224,6 +229,25 @@ export default function Footer() {
                     )}
                   </div>
                 )}
+
+              {/* Copyright & Credits under logo */}
+              <div className="mt-4 pt-3 space-y-1 text-xs font-medium text-blue-100/85">
+                <p>© {new Date().getFullYear()} {details?.name || "Estind"}. All rights reserved.</p>
+                <p>
+                  Powered by <span className="font-bold text-white">EcoVillage Management LLP</span>
+                </p>
+                <p className="text-blue-100/75">
+                  Designed and developed by{" "}
+                  <a
+                    href="https://www.browndevs.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-white hover:text-amber-300 underline-offset-2 transition-colors"
+                  >
+                    Brown Devs
+                  </a>
+                </p>
+              </div>
             </div>
 
             {/* Properties Quick Links */}
@@ -311,27 +335,6 @@ export default function Footer() {
             <div className="text-[22vw] sm:text-[18vw] lg:text-[200px] xl:text-[235px] font-black leading-[0.82] tracking-[-0.08em] text-white text-center">
               ESTIND
             </div>
-          </div>
-
-          {/* Bottom Copyright & Credit Strip */}
-          <div className="mt-6 pt-3 border-t border-white/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] font-medium text-blue-100/90 text-center sm:text-left">
-            <p>
-              © {new Date().getFullYear()} {details?.name || "Estind"}. All rights reserved.
-            </p>
-            <p className="text-blue-100/95">
-              Powered by <span className="font-bold text-white">EcoVillage Management LLP</span>
-            </p>
-            <p className="text-blue-100/80">
-              Designed and developed by{" "}
-              <a
-                href="https://www.browndevs.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-bold text-white hover:text-amber-300 underline-offset-2 transition-colors"
-              >
-                Brown Devs
-              </a>
-            </p>
           </div>
         </div>
       </div>

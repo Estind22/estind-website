@@ -18,6 +18,9 @@ export const API_ROUTES = {
   // Groups
   GROUPS: "/groups",
 
+  // Banners
+  BANNERS: "/banners",
+
   // Service Categories
   SERVICE_CATEGORIES: "/service-categories",
   SERVICE_CATEGORY_BY_SLUG: (slug) => `/service-categories/${slug}`,

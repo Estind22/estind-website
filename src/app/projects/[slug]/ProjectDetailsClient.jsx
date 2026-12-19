@@ -1,7 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import EnquiryModal from "@/components/EnquiryModal";
+import { useAuth } from "@/components/AuthContext";
+import PhoneInTalkOutlinedIcon from "@mui/icons-material/PhoneInTalkOutlined";
+import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
 import { buildCitySearchPath, buildPropertyPath } from "@/lib/seo";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import ApartmentOutlinedIcon from "@mui/icons-material/ApartmentOutlined";
@@ -19,10 +23,36 @@ export default function ProjectDetailsClient({
   const relatedProperties = initialRelatedProperties;
 
   const [selectedUnitBhk, setSelectedUnitBhk] = useState("ALL");
+  const [enquiryOpen, setEnquiryOpen] = useState(false);
+  const [pendingBrochureDownload, setPendingBrochureDownload] = useState(false);
+  const { customer, setShowLoginModal } = useAuth();
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [showFullDesc, setShowFullDesc] = useState(false);
   const [activeSectionTab, setActiveSectionTab] = useState("overview");
+
+  useEffect(() => {
+    const ids = ["overview", "details", "units", "info"];
+    const elements = ids
+      .map((id) => ({ id, el: document.getElementById(`section-${id}`) }))
+      .filter((item) => item.el);
+
+    if (elements.length === 0) return;
+
+    const handleScroll = () => {
+      let current = elements[0].id;
+      for (const item of elements) {
+        if (item.el.getBoundingClientRect().top <= 160) {
+          current = item.id;
+        }
+      }
+      setActiveSectionTab(current);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const imagesList =
     Array.isArray(project.images) && project.images.length > 0
@@ -175,7 +205,7 @@ export default function ProjectDetailsClient({
           {/* LEFT COLUMN (8 cols) */}
           <div className="lg:col-span-8">
             {/* Section Tabs */}
-            <div className="flex items-center gap-6 border-b border-slate-200 overflow-x-auto">
+            <div className="sticky top-[80px] z-30 bg-white/95 backdrop-blur-md pt-3 flex items-center gap-6 border-b border-slate-200 overflow-x-auto">
               {[
                 { id: "overview", label: "OVERVIEW" },
                 { id: "details", label: "DESCRIPTION" },
@@ -186,11 +216,10 @@ export default function ProjectDetailsClient({
                   key={tab.id}
                   type="button"
                   onClick={() => scrollToSection(tab.id)}
-                  className={`pb-3 text-xs font-bold tracking-wider whitespace-nowrap border-b-2 transition cursor-pointer ${
-                    activeSectionTab === tab.id
-                      ? "border-[#0028b8] text-[#0028b8]"
-                      : "border-transparent text-slate-500 hover:text-slate-900"
-                  }`}
+                  className={`pb-3 text-xs font-bold tracking-wider whitespace-nowrap border-b-2 transition cursor-pointer ${activeSectionTab === tab.id
+                    ? "border-[#0028b8] text-[#0028b8]"
+                    : "border-transparent text-slate-500 hover:text-slate-900"
+                    }`}
                 >
                   {tab.label}
                 </button>
@@ -323,11 +352,10 @@ export default function ProjectDetailsClient({
                         <button
                           type="button"
                           onClick={() => setSelectedUnitBhk("ALL")}
-                          className={`px-3 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${
-                            selectedUnitBhk === "ALL"
-                              ? "bg-[#0028b8] text-white border-[#0028b8]"
-                              : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
-                          }`}
+                          className={`px-3 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${selectedUnitBhk === "ALL"
+                            ? "bg-[#0028b8] text-white border-[#0028b8]"
+                            : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
+                            }`}
                         >
                           All
                         </button>
@@ -336,11 +364,10 @@ export default function ProjectDetailsClient({
                             key={b}
                             type="button"
                             onClick={() => setSelectedUnitBhk(String(b))}
-                            className={`px-3 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${
-                              Number(selectedUnitBhk) === Number(b)
-                                ? "bg-[#0028b8] text-white border-[#0028b8]"
-                                : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
-                            }`}
+                            className={`px-3 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${Number(selectedUnitBhk) === Number(b)
+                              ? "bg-[#0028b8] text-white border-[#0028b8]"
+                              : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
+                              }`}
                           >
                             {b} BHK
                           </button>
@@ -349,36 +376,50 @@ export default function ProjectDetailsClient({
                     )}
                   </div>
 
-                  {/* Configured BHK Size Pills */}
-                  {configurations.length > 0 && (
-                    <div className="flex flex-wrap gap-2">
-                      {configurations.map((cfg, idx) => {
-                        const isFiltered = Number(selectedUnitBhk) === Number(cfg.bhk);
-                        const sizesLabel = (cfg.sizes || [])
-                          .map((sz) => `${sz.areaValue} ${sz.areaUnit || "Sq-Ft"}`)
-                          .join(" · ");
-                        return (
-                          <button
-                            type="button"
-                            key={`${cfg.bhk}-${idx}`}
-                            onClick={() =>
-                              setSelectedUnitBhk(isFiltered ? "ALL" : String(cfg.bhk))
-                            }
-                            className={`px-3.5 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer ${
-                              isFiltered
-                                ? "bg-blue-50 text-[#0028b8] border-[#0028b8]"
-                                : "bg-white/90 text-slate-700 border-slate-200/90 hover:border-blue-200"
-                            }`}
-                          >
-                            <span className="font-extrabold text-slate-900">{cfg.bhk} BHK</span>
-                            {sizesLabel && (
-                              <span className="text-slate-500 ml-2">{sizesLabel}</span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
+                  {/* Configured BHK & Size Cards */}
+                  {configurations.length > 0 && (() => {
+                    const flatSizes = configurations.flatMap((cfg) =>
+                      (cfg.sizes && cfg.sizes.length > 0 ? cfg.sizes : [{}]).map((sz, sIdx) => ({
+                        bhk: cfg.bhk,
+                        sz,
+                        key: `${cfg.bhk}-${sz.areaValue || sIdx}-${sIdx}`,
+                      }))
+                    );
+                    if (flatSizes.length === 0) return null;
+
+                    return (
+                      <div className="grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                        {flatSizes.map(({ bhk, sz, key }) => {
+                          const areaLabel = sz.areaValue
+                            ? `${sz.areaValue} ${sz.areaUnit || "Sq-Ft"}`
+                            : "Standard Size";
+                          return (
+                            <div
+                              key={key}
+                              onClick={() =>
+                                setSelectedUnitBhk(
+                                  Number(selectedUnitBhk) === Number(bhk) ? "ALL" : String(bhk)
+                                )
+                              }
+                              className="group flex flex-col items-center cursor-pointer"
+                            >
+                              {/* Top tab merged into card */}
+                              <span className="relative z-10 -mb-px px-5 py-1 rounded-t-xl bg-[#0028b8] text-white text-xs font-bold tracking-wide">
+                                {bhk} BHK
+                              </span>
+
+                              {/* Clean white rectangle with blue border */}
+                              <div className="w-full bg-white rounded-2xl border-2 border-[#0028b8] px-4 py-6 flex items-center justify-center shadow-sm group-hover:shadow-md group-hover:bg-[#f8faff] transition-all duration-200">
+                                <p className="text-base font-extrabold text-slate-900 tracking-tight">
+                                  {areaLabel}
+                                </p>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
 
                   {/* Compact Listed Units Grid */}
                   {projectUnits.length > 0 && (
@@ -494,17 +535,45 @@ export default function ProjectDetailsClient({
               </div>
 
               <div className="pt-1 flex flex-col gap-2.5">
+                <div className={project.brochure ? "grid grid-cols-2 gap-2.5" : "flex flex-col"}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!customer) {
+                        setShowLoginModal(true);
+                        return;
+                      }
+                      setPendingBrochureDownload(false);
+                      setEnquiryOpen(true);
+                    }}
+                    className="w-full py-3 border border-[#0028b8] text-[#0028b8] hover:bg-blue-50/50 text-sm font-bold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <PhoneInTalkOutlinedIcon sx={{ fontSize: 18 }} />
+                    <span>Contact</span>
+                  </button>
+                  {project.brochure && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!customer) {
+                          setShowLoginModal(true);
+                          return;
+                        }
+                        setPendingBrochureDownload(true);
+                        setEnquiryOpen(true);
+                      }}
+                      className="w-full py-3 border border-[#0028b8] text-[#0028b8] hover:bg-blue-50/50 text-sm font-bold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <DownloadOutlinedIcon sx={{ fontSize: 18 }} />
+                      <span>Brochure</span>
+                    </button>
+                  )}
+                </div>
                 <Link
                   href={citySaleHref}
                   className="w-full py-3.5 bg-[#0028b8] hover:bg-[#001f8f] text-white text-sm font-bold rounded-xl transition flex items-center justify-center shadow-sm"
                 >
                   Explore Properties in {project.city?.name || "City"} →
-                </Link>
-                <Link
-                  href="/contact"
-                  className="w-full py-3 border border-slate-200 hover:border-[#0028b8] text-slate-800 hover:text-[#0028b8] text-sm font-bold rounded-xl hover:bg-blue-50/30 transition flex items-center justify-center"
-                >
-                  Contact Our Team
                 </Link>
               </div>
             </div>
@@ -635,9 +704,8 @@ export default function ProjectDetailsClient({
                 <button
                   key={idx}
                   onClick={() => setActiveImageIndex(idx)}
-                  className={`w-20 h-14 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer ${
-                    idx === activeImageIndex ? "border-white scale-105" : "border-transparent opacity-60 hover:opacity-100"
-                  }`}
+                  className={`w-20 h-14 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer ${idx === activeImageIndex ? "border-white scale-105" : "border-transparent opacity-60 hover:opacity-100"
+                    }`}
                 >
                   <img src={img} alt={`Photo ${idx + 1}`} className="w-full h-full object-cover" />
                 </button>
@@ -646,6 +714,60 @@ export default function ProjectDetailsClient({
           )}
         </div>
       )}
+      {/* Mobile Fixed Bottom Action Bar */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)]">
+        <div className={project.brochure ? "grid grid-cols-2 gap-2.5" : "flex flex-col"}>
+          <button
+            type="button"
+            onClick={() => {
+              if (!customer) {
+                setShowLoginModal(true);
+                return;
+              }
+              setPendingBrochureDownload(false);
+              setEnquiryOpen(true);
+            }}
+            className="w-full py-3 border border-[#0028b8] text-[#0028b8] hover:bg-blue-50/50 text-sm font-bold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <PhoneInTalkOutlinedIcon sx={{ fontSize: 18 }} />
+            <span>Contact</span>
+          </button>
+          {project.brochure && (
+            <button
+              type="button"
+              onClick={() => {
+                if (!customer) {
+                  setShowLoginModal(true);
+                  return;
+                }
+                setPendingBrochureDownload(true);
+                setEnquiryOpen(true);
+              }}
+              className="w-full py-3 bg-[#0028b8] hover:bg-[#001f8f] text-white text-sm font-bold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <DownloadOutlinedIcon sx={{ fontSize: 18 }} />
+              <span>Brochure</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Project Enquiry Modal */}
+      <EnquiryModal
+        open={enquiryOpen}
+        onClose={() => {
+          setEnquiryOpen(false);
+          setPendingBrochureDownload(false);
+        }}
+        projectId={project._id}
+        enquiryType="Enquiry"
+        onSuccess={() => {
+          if (pendingBrochureDownload && project.brochure) {
+            window.open(project.brochure, "_blank", "noopener,noreferrer");
+            setPendingBrochureDownload(false);
+          }
+        }}
+      />
     </div>
   );
 }

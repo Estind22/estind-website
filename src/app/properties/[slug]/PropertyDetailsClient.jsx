@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import apiClient, { API_ROUTES } from "@/lib/api";
@@ -36,6 +36,29 @@ export default function PropertyDetailsClient({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [activeSectionTab, setActiveSectionTab] = useState("overview");
+
+  useEffect(() => {
+    const ids = ["overview", "details", "info"];
+    const elements = ids
+      .map((id) => ({ id, el: document.getElementById(`section-${id}`) }))
+      .filter((item) => item.el);
+
+    if (elements.length === 0) return;
+
+    const handleScroll = () => {
+      let current = elements[0].id;
+      for (const item of elements) {
+        if (item.el.getBoundingClientRect().top <= 160) {
+          current = item.id;
+        }
+      }
+      setActiveSectionTab(current);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const loadRazorpayScript = () => {
     return new Promise((resolve) => {
@@ -286,7 +309,7 @@ export default function PropertyDetailsClient({
           {/* LEFT COLUMN (8 cols) */}
           <div className="lg:col-span-8">
             {/* Section Tabs */}
-            <div className="flex items-center gap-6 border-b border-slate-200 overflow-x-auto">
+            <div className="sticky top-[80px] z-30 bg-white/95 backdrop-blur-md pt-3 flex items-center gap-6 border-b border-slate-200 overflow-x-auto">
               {[
                 { id: "overview", label: "OVERVIEW" },
                 { id: "details", label: "DESCRIPTION" },
