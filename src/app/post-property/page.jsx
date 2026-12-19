@@ -56,6 +56,7 @@ export default function PostPropertyPage() {
   const [loadingLocalities, setLoadingLocalities] = useState(false);
   const [projects, setProjects] = useState([]);
   const [loadingProjects, setLoadingProjects] = useState(false);
+  const [uploadingImages, setUploadingImages] = useState(false);
   const [postingCharge, setPostingCharge] = useState(0);
 
   // Fetch Posting Charge
@@ -237,28 +238,51 @@ export default function PostPropertyPage() {
     });
   };
 
-  const handleImageUpload = (e) => {
-    const files = Array.from(e.target.files || []);
-    const promises = files.map((file) => {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    });
+  const handleImageUpload = async (e) => {
+    const selectedFiles = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (selectedFiles.length === 0) return;
 
-    Promise.all(promises)
-      .then((base64Images) => {
-        setFormData((prev) => ({
-          ...prev,
-          images: [...prev.images, ...base64Images].slice(0, 5) // Limit to 5 images
-        }));
-      })
-      .catch((err) => {
-        console.error("Error reading files:", err);
-        setError("Failed to process one or more images.");
-      });
+    const remainingSlots = Math.max(0, 5 - formData.images.length);
+    const filesToUpload = selectedFiles.slice(0, remainingSlots);
+    if (filesToUpload.length === 0) return;
+
+    setUploadingImages(true);
+    setError("");
+    try {
+      const uploadedUrls = [];
+      for (const file of filesToUpload) {
+        if (file.size > 5 * 1024 * 1024) {
+          throw new Error(`${file.name} exceeds 5MB limit.`);
+        }
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("type", "properties");
+
+        const res = await fetch("/api/r2-presign-put", {
+          method: "POST",
+          body: fd,
+        });
+        if (!res.ok) {
+          throw new Error(`Failed to upload ${file.name}`);
+        }
+        const data = await res.json();
+        if (!data.publicUrl) {
+          throw new Error(`Missing uploaded URL for ${file.name}`);
+        }
+        uploadedUrls.push(data.publicUrl);
+      }
+
+      setFormData((prev) => ({
+        ...prev,
+        images: [...prev.images, ...uploadedUrls].slice(0, 5),
+      }));
+    } catch (err) {
+      console.error("Error uploading images:", err);
+      setError(err.message || "Failed to upload one or more images.");
+    } finally {
+      setUploadingImages(false);
+    }
   };
 
   const removeImage = (index) => {
@@ -1094,7 +1118,7 @@ export default function PostPropertyPage() {
                       accept="image/*"
                       onChange={handleImageUpload}
                       className="hidden"
-                      disabled={formData.images.length >= 5}
+                      disabled={formData.images.length >= 5 || uploadingImages}
                     />
                     <label htmlFor="property-image-input" className="block mt-1">
                       <div className="flex justify-center px-6 pt-5 pb-6 border-2 border-slate-200 border-dashed rounded-2xl bg-[#f8fafc] hover:border-[#0028b8] transition cursor-pointer">
@@ -1114,7 +1138,7 @@ export default function PostPropertyPage() {
                           </svg>
                           <div className="flex text-sm text-slate-500 justify-center">
                             <span className="font-bold text-[#0028b8]">
-                              Click to select images
+                              {uploadingImages ? "Uploading images to Cloudflare..." : "Click to select images"}
                             </span>
                           </div>
                           <p className="text-xs text-slate-400">PNG, JPG, WEBP up to 5MB (Max 5 images)</p>
